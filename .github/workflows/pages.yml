@@ -10,21 +10,37 @@ permissions:
   pages: write
   id-token: write
 
+# 不取消进行中的部署，避免产物上传到一半被中断后残留
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  build:
+    name: 打包站点
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v6
+      - name: 上传 Pages 产物
+        id: upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          # 关键：产物名带上 run_id 与 run_attempt，保证同一次 run 的多次重跑不会产生同名产物
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+          retention-days: 1
+
   deploy:
+    name: 发布到 Pages
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@v5
         with:
-          path: .
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
