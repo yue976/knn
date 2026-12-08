@@ -41,7 +41,7 @@ echo   [错误] 服务启动失败，常见原因：
 echo   1. 端口 3000 被其他程序占用
 echo   2. server.js 文件缺失
 echo   请检查后重试，或直接使用线上演示:
-echo   https://yue976.github.io/knn/
+echo   https://yue976.github.io/wenshu/
 echo.
 pause
 exit /b 1
