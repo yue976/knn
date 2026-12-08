@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="文枢：以《蒹葭》为例，把诊断、个性化路径、循证伴读、情境探究和再测连成可解释的学习闭环。">
+  <meta name="description" content="文枢：以《蒹葭》为例把诊断、个性化路径、循证伴读、情境探究和再测连成可解释的学习闭环，并收录统编版初中语文全部 85 首古诗词供查询浏览。">
   <title>文枢 · AI 古诗词深读学伴</title>
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <link rel="stylesheet" href="./styles.css">
@@ -22,6 +22,7 @@
         <button class="nav-item" data-view-target="reader"><span class="nav-index">03</span><span>循证伴读</span></button>
         <button class="nav-item" data-view-target="lab"><span class="nav-index">04</span><span>意境实验室</span></button>
         <button class="nav-item" data-view-target="review"><span class="nav-index">05</span><span>再测与报告</span></button>
+        <button class="nav-item" data-view-target="library"><span class="nav-index">06</span><span>古诗库</span></button>
       </nav>
       <div class="sidebar-note">
         <span class="status-dot"></span>
@@ -99,6 +100,14 @@
             <div><span>02</span><strong>深读</strong><small>回答附原诗证据</small></div>
             <div><span>03</span><strong>探究</strong><small>调参数验证理解</small></div>
             <div><span>04</span><strong>再测</strong><small>更新掌握度与路径</small></div>
+          </section>
+
+          <section class="panel library-entry-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">拓展阅读</p><h3>还想读别的诗？古诗库里有 85 首</h3><p>收录统编版初中语文七至九年级全部古诗词，课内 37 首、课外诵读 48 首。可按册别、朝代、体裁筛选，也可直接搜诗句或意象。</p></div>
+              <button class="secondary-button" data-view-target="library" type="button">进入古诗库 →</button>
+            </div>
+            <div class="library-entry-volumes" id="home-volume-pills"></div>
           </section>
         </section>
 
@@ -208,9 +217,54 @@
             </aside>
           </div>
         </section>
+
+        <section class="view" id="view-library" aria-labelledby="library-heading">
+          <div class="section-intro">
+            <div><p class="eyebrow">统编版初中古诗词</p><h1 id="library-heading">85 首古诗词，随时查阅。</h1><p>按册别、课内外、朝代与体裁筛选，或直接输入标题、作者、诗句、意象检索。点开任意一首，可读原文、译文、注释与赏析要点，并朗读全诗。</p></div>
+            <span class="pill" id="library-total-pill">85 首 · 六册</span>
+          </div>
+
+          <div class="library-stats" id="library-stats" aria-label="古诗库概况"></div>
+
+          <section class="panel library-filter-panel">
+            <div class="panel-heading"><div><p class="section-kicker">查询与筛选</p><h3>想读哪一首？</h3></div><button id="library-reset" class="text-button" type="button">清空条件</button></div>
+            <div class="library-controls">
+              <div class="library-search">
+                <label for="library-keyword">关键词</label>
+                <input id="library-keyword" type="search" maxlength="40" placeholder="标题、作者、诗句、意象，如：李白 / 明月 / 思乡" autocomplete="off">
+              </div>
+              <div class="library-select">
+                <label for="library-volume">册别</label>
+                <select id="library-volume"><option value="all">全部册别</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-kind">课内外</label>
+                <select id="library-kind"><option value="all">全部</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-dynasty">朝代</label>
+                <select id="library-dynasty"><option value="all">全部朝代</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-genre">体裁</label>
+                <select id="library-genre"><option value="all">全部体裁</option></select>
+              </div>
+            </div>
+            <div class="library-quick" id="library-quick" aria-label="常用检索"></div>
+            <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <div class="library-layout">
+            <section class="library-list-panel" aria-label="古诗列表">
+              <div id="library-list" class="library-list"></div>
+              <button id="library-more" class="secondary-button full-width" type="button" hidden>继续显示更多</button>
+            </section>
+            <article class="poem-panel library-detail" id="library-detail" aria-live="polite"></article>
+          </div>
+        </section>
       </main>
 
-      <footer class="app-footer"><span>文枢 · 让每一次深读都有据可循</span><span>团队：岳增强 / 杨惠媛</span></footer>
+      <footer class="app-footer"><span>文枢 · 让每一次深读都有据可循</span><span>团队：岳增强 / 杨惠媛 / 薛圣曦</span></footer>
     </div>
   </div>
 
@@ -225,10 +279,11 @@
   <dialog id="about-dialog" class="about-dialog">
     <button class="dialog-close" data-close-about aria-label="关闭说明">×</button>
     <p class="eyebrow">作品说明</p><h2>文枢 · AI 古诗词深读学伴</h2>
-    <p>面向大学语文与传统文化课程的轻量网页应用。当前版本以《蒹葭》为完整示例，使用贝叶斯知识追踪、中文证据检索与参数化情境探究。</p>
-    <h3>团队分工</h3><p>队长岳增强：AI 工具使用、需求与方案构思、生成结果筛选和代码复核。成员杨惠媛：功能实操、可用性检查、连续录屏与素材整理。</p>
+    <p>面向大学语文与传统文化课程的轻量网页应用。以《蒹葭》为完整深读示例，使用贝叶斯知识追踪、中文证据检索与参数化情境探究；另收录统编版初中语文七至九年级全部 85 首古诗词，支持查询、筛选、浏览与朗读。</p>
+    <h3>团队分工</h3><p>队长岳增强：AI 工具使用、需求与方案构思、生成结果筛选和代码复核。队员杨惠媛：功能实操、可用性检查、连续录屏与素材整理。队员薛圣曦：提供资金支持和后勤保障。</p>
+    <h3>公开链接</h3><p>公开代码仓库：<a href="https://github.com/yue976/knn" target="_blank" rel="noopener noreferrer">github.com/yue976/knn</a>。作品源码与文档已公开，仓库保持长期有效。</p>
     <h3>AI 使用声明</h3><p>本作品的部分方案文字、界面设计、代码和文档由 WorkBuddy AI 辅助生成，团队需实际审阅、测试并说明修改过程。应用界面的固定标识为“部分AI生成”。当前演示不调用外部大模型，不使用真实学生数据。</p>
-    <h3>边界</h3><p>掌握度是演示性估计，不是心理或学业诊断；AI 回答可能出错，请核对原诗与教师指导。情绪选项仅调整任务长度。</p>
+    <h3>边界</h3><p>掌握度是演示性估计，不是心理或学业诊断；AI 回答可能出错，请核对原诗与教师指导。情绪选项仅调整任务长度。古诗库原文以教材为准，译文、注释与赏析要点为学习辅助内容。</p>
   </dialog>
 
   <script type="module" src="./src/app.js"></script>

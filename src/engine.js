@@ -133,3 +133,91 @@ export function calculateProgress(mastery) {
   const values = Object.values(mastery);
   return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 100);
 }
+
+// ---------- 古诗库检索与筛选 ----------
+// 以下函数供「古诗库」视图使用，不影响上方蒹葭深读闭环的既有逻辑。
+
+// 把一首诗拼成可供匹配的纯文本
+function poemSearchText(poem) {
+  return normalizeText([
+    poem.title, poem.author, poem.dynasty, poem.genre,
+    poem.volumeLabel, poem.kind,
+    poem.lines.join(''),
+    poem.emotion, poem.appreciation,
+    poem.imagery.join(''),
+    poem.notes.map(note => `${note.term}${note.meaning}`).join('')
+  ].join(''));
+}
+
+// 按关键词检索古诗，返回带得分与命中位置的结果，按相关度降序
+// 匹配范围：标题、作者、朝代、体裁、原文诗句、意象、注释、情感与赏析
+export function searchPoems(query, poems, limit = 0) {
+  const normalized = normalizeText(query);
+  if (!normalized) return [];
+  const results = [];
+  poems.forEach(poem => {
+    let score = 0;
+    const matched = [];
+    const hit = (label, text, weight) => {
+      if (text && normalizeText(text).includes(normalized)) {
+        score += weight;
+        if (!matched.includes(label)) matched.push(label);
+      }
+    };
+    hit('标题', poem.title, 12);
+    hit('作者', poem.author, 10);
+    hit('原文', poem.lines.join(''), 8);
+    hit('意象', poem.imagery.join(''), 6);
+    hit('注释', poem.notes.map(note => `${note.term}${note.meaning}`).join(''), 5);
+    hit('情感', poem.emotion, 4);
+    hit('赏析', poem.appreciation, 3);
+    hit('体裁', poem.genre, 2);
+    hit('朝代', poem.dynasty, 2);
+    hit('册别', poem.volumeLabel, 1);
+    if (score > 0) results.push({ ...poem, score, matched });
+  });
+  results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'zh-CN'));
+  return limit > 0 ? results.slice(0, limit) : results;
+}
+
+// 按条件筛选古诗；任一条件为空或 all 时不参与过滤
+export function filterPoems(poems, filters = {}) {
+  const { volume = 'all', kind = 'all', dynasty = 'all', genre = 'all' } = filters;
+  return poems.filter(poem =>
+    (volume === 'all' || poem.volume === volume) &&
+    (kind === 'all' || poem.kind === kind) &&
+    (dynasty === 'all' || poem.dynasty === dynasty) &&
+    (genre === 'all' || poem.genre === genre)
+  );
+}
+
+// 组合筛选与检索：先筛选再检索，保证结果落在当前筛选范围内
+export function queryPoems(poems, { keyword = '', filters = {}, limit = 0 } = {}) {
+  const scoped = filterPoems(poems, filters);
+  const trimmed = keyword.trim();
+  if (!trimmed) return { results: scoped, scopedCount: scoped.length, searching: false };
+  return { results: searchPoems(trimmed, scoped, limit), scopedCount: scoped.length, searching: true };
+}
+
+// 取出一首诗的朗读文本，供语音合成使用
+export function poemSpeechText(poem) {
+  if (!poem) return '';
+  return `${poem.title}，${poem.dynasty}，${poem.author}。${poem.lines.join('')}`;
+}
+
+// 统计古诗库概况，供界面展示
+export function summarizeLibrary(poems) {
+  const byVolume = {};
+  const byKind = {};
+  poems.forEach(poem => {
+    byVolume[poem.volume] = (byVolume[poem.volume] || 0) + 1;
+    byKind[poem.kind] = (byKind[poem.kind] || 0) + 1;
+  });
+  return {
+    total: poems.length,
+    byVolume,
+    byKind,
+    imageryCount: new Set(poems.flatMap(poem => poem.imagery)).size,
+    authorCount: new Set(poems.map(poem => poem.author)).size
+  };
+}
