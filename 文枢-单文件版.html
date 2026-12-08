@@ -1,0 +1,3583 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="文枢：以《蒹葭》为例把诊断、个性化路径、循证伴读、情境探究和再测连成可解释的学习闭环，并收录统编版初中语文全部 85 首古诗词供查询浏览。">
+  <title>文枢 · AI 古诗词深读学伴</title>
+  
+  <style>
+@charset "UTF-8";
+:root {
+  --paper: #f4f0e7;
+  --paper-deep: #ebe4d6;
+  --surface: #fffdf8;
+  --ink: #1e2924;
+  --muted: #66716b;
+  --line: #dcd6c9;
+  --jade: #2f6f5e;
+  --jade-dark: #245346;
+  --jade-soft: #e4eee9;
+  --cinnabar: #b4533c;
+  --cinnabar-soft: #f5e8e2;
+  --gold: #b08a4a;
+  --shadow: 0 18px 50px rgba(39, 49, 43, 0.07);
+  --radius: 20px;
+  --font-size: 16px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: var(--font-size); line-height: 1.65; }
+button, textarea, input { font: inherit; }
+button { color: inherit; }
+button, [role="button"] { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--cinnabar); outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { line-height: 1.3; }
+h1 { font-family: "STKaiti", "KaiTi", serif; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.03em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.18rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 16px; top: -80px; background: var(--ink); color: white; padding: 10px 18px; z-index: 100; border-radius: 8px; }
+.skip-link:focus { top: 12px; }
+.app-shell { min-height: 100vh; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+.sidebar { position: sticky; top: 0; height: 100vh; background: #1f2c26; color: #f4f0e7; padding: 28px 20px 22px; display: flex; flex-direction: column; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; text-align: left; padding: 0 8px 30px; }
+.brand-seal { display: grid; place-items: center; width: 46px; height: 46px; background: var(--cinnabar); border: 1px solid #d7927f; font-family: "STKaiti", "KaiTi", serif; font-size: 29px; border-radius: 7px 7px 12px 7px; }
+.brand strong { display: block; font-family: "STKaiti", "KaiTi", serif; font-size: 25px; letter-spacing: .12em; }
+.brand small { color: #aab8b0; font-size: 11px; letter-spacing: .18em; }
+.main-nav { display: grid; gap: 8px; }
+.nav-item { border: 0; background: transparent; color: #bdc9c2; border-radius: 12px; display: flex; align-items: center; gap: 13px; padding: 13px 15px; text-align: left; transition: .2s ease; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: white; }
+.nav-item.active { background: #f0eadf; color: #22332b; font-weight: 700; }
+.nav-index { font-family: Georgia, serif; font-size: 11px; opacity: .62; }
+.sidebar-note { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding: 22px 8px 12px; font-size: 13px; }
+.sidebar-note small { display: block; color: #91a098; margin-left: 16px; margin-top: 4px; }
+.status-dot { display: inline-block; width: 7px; height: 7px; background: #8fb9a4; border-radius: 50%; margin-right: 9px; box-shadow: 0 0 0 4px rgba(143,185,164,.1); }
+.sidebar .about-open { color: #9eaea5; text-align: left; padding-left: 8px; }
+.workspace { min-width: 0; padding: 0 clamp(20px, 4vw, 56px); }
+.topbar { min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+.topbar h2 { margin: 0; font-size: 18px; }
+.breadcrumb { color: var(--muted); margin: 0 0 3px; font-size: 12px; letter-spacing: .08em; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.icon-button { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 7px 11px; font-size: 12px; }
+.icon-button:hover, .icon-button[aria-pressed="true"] { border-color: var(--jade); color: var(--jade); background: var(--jade-soft); }
+.icon-button.subtle { background: transparent; }
+main { padding: 36px 0 48px; }
+.view { display: none; animation: enter .35s ease; }
+.view.active { display: block; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.hero { min-height: 390px; display: grid; grid-template-columns: 1.35fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+.hero-copy { padding: clamp(30px, 5vw, 58px); }
+.eyebrow, .section-kicker { color: var(--cinnabar); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+.hero h1 { margin-bottom: 20px; }
+.hero-lead { color: var(--muted); max-width: 600px; font-size: 16px; }
+.hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.primary-button, .secondary-button { border-radius: 10px; padding: 11px 18px; font-weight: 650; border: 1px solid transparent; transition: .2s ease; }
+.primary-button { background: var(--jade); color: white; border-color: var(--jade); }
+.primary-button:hover { background: var(--jade-dark); transform: translateY(-1px); }
+.secondary-button { background: transparent; border-color: var(--line); }
+.secondary-button:hover { border-color: var(--jade); color: var(--jade); background: var(--jade-soft); }
+.full-width { width: 100%; }
+.micro-copy { color: var(--muted); font-size: 11px; margin: 18px 0 0; }
+.tiny-lock { color: var(--jade); border: 1px solid #b8cdc3; border-radius: 4px; padding: 1px 5px; margin-right: 6px; }
+.hero-art { position: relative; overflow: hidden; min-height: 340px; background: linear-gradient(165deg, #cadbd2 0%, #e4e9df 42%, #adc6bf 43%, #6f9c94 100%); }
+.hero-art::before { content: ""; position: absolute; inset: 0; opacity: .25; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.35) 4px); }
+.sun { position: absolute; width: 105px; height: 105px; border-radius: 50%; background: rgba(250,241,209,.65); right: 18%; top: 15%; filter: blur(1px); }
+.hero-art blockquote { position: absolute; right: 12%; top: 27%; margin: 0; font-family: "STKaiti", "KaiTi", serif; font-size: clamp(25px, 3vw, 37px); line-height: 1.6; color: #264c44; letter-spacing: .18em; writing-mode: vertical-rl; }
+.art-caption { position: absolute; bottom: 20px; left: 24px; color: rgba(255,255,255,.85); font-size: 11px; letter-spacing: .2em; }
+.water-line { position: absolute; height: 1px; background: rgba(255,255,255,.5); width: 55%; left: 0; transform: rotate(-4deg); }
+.line-one { bottom: 31%; }.line-two { bottom: 23%; left: 23%; }
+.reed { position: absolute; width: 3px; height: 140px; background: #365e50; bottom: 0; transform-origin: bottom; }
+.reed::before { content: ""; position: absolute; width: 12px; height: 42px; background: #6c7360; border-radius: 80%; top: -25px; left: -4px; transform: rotate(-15deg); }
+.reed-one { left: 15%; transform: rotate(-8deg); }.reed-two { left: 24%; height: 105px; transform: rotate(6deg); }.reed-three { left: 8%; height: 90px; transform: rotate(-14deg); }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+.stat-card { background: rgba(255,253,248,.7); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; }
+.stat-card span, .stat-card small { display: block; color: var(--muted); font-size: 12px; }
+.stat-card strong { display: block; font-family: Georgia, serif; font-size: 29px; margin: 4px 0; color: var(--jade-dark); }
+.dashboard-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.panel-heading h3 { margin-bottom: 0; }
+.text-button { border: 0; background: transparent; color: var(--jade); padding: 4px 0; font-size: 12px; }
+.text-button:hover { text-decoration: underline; }
+.text-button.danger { color: var(--cinnabar); margin-top: 12px; }
+.home-path-list { display: grid; gap: 6px; }
+.home-path-item { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px; padding: 13px 5px; border-bottom: 1px solid #eee8dd; }
+.home-path-item:last-child { border-bottom: 0; }
+.path-number { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-family: Georgia, serif; font-size: 12px; }
+.home-path-item strong { display: block; font-size: 14px; }.home-path-item small { color: var(--muted); }
+.mood-panel p:not(.section-kicker) { color: var(--muted); font-size: 13px; }
+.mood-options { display: grid; gap: 8px; margin-top: 18px; }
+.mood-option { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 11px; padding: 11px 13px; }
+.mood-option strong, .mood-option span { display: block; }.mood-option span { font-size: 11px; color: var(--muted); }
+.mood-option.selected { border-color: var(--jade); background: var(--jade-soft); }
+.gentle-message { border-left: 3px solid var(--gold); padding: 8px 12px; margin-top: 16px; color: var(--muted); font-size: 12px; background: #faf6ec; }
+.method-strip { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; background: rgba(255,253,248,.55); }
+.method-strip div { padding: 20px; border-right: 1px solid var(--line); }.method-strip div:last-child { border: 0; }
+.method-strip span { color: var(--cinnabar); font-family: Georgia, serif; font-size: 11px; margin-right: 8px; }.method-strip small { display: block; color: var(--muted); margin: 4px 0 0 26px; }
+.section-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 26px; }
+.section-intro h1 { font-size: clamp(2rem, 3.6vw, 3rem); margin-bottom: 10px; }.section-intro p:not(.eyebrow) { color: var(--muted); max-width: 720px; margin-bottom: 0; }.section-intro.compact h1 { font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.pill { display: inline-flex; align-items: center; white-space: nowrap; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 100px; padding: 5px 12px; font-size: 11px; }
+.evidence-pill { color: var(--jade); border-color: #b8cdc3; }
+.knowledge-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+.knowledge-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.knowledge-card header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }.knowledge-card strong { font-size: 13px; }.knowledge-card header span { font-family: Georgia, serif; color: var(--jade); }
+.meter { height: 6px; border-radius: 10px; background: var(--paper-deep); overflow: hidden; margin: 12px 0 7px; }.meter span { display: block; height: 100%; background: var(--jade); border-radius: inherit; transition: width .45s ease; }
+.knowledge-card small { color: var(--muted); font-size: 11px; }
+.path-layout { display: grid; grid-template-columns: 1.7fr .8fr; gap: 20px; }
+.timeline { position: relative; }
+.timeline-item { display: grid; grid-template-columns: 36px 1fr auto; gap: 15px; padding: 16px 0; border-bottom: 1px solid #eee8dd; }
+.timeline-item:last-child { border: 0; }.timeline-marker { position: relative; display: flex; justify-content: center; }.timeline-marker::after { content: ""; position: absolute; width: 1px; background: var(--line); top: 33px; bottom: -32px; }.timeline-item:last-child .timeline-marker::after { display: none; }
+.timeline-marker span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--jade-soft); color: var(--jade); font-family: Georgia, serif; font-size: 12px; z-index: 1; }
+.timeline-content strong { display: block; }.timeline-content p { color: var(--muted); font-size: 12px; margin: 5px 0; }.timeline-content small { color: var(--jade); font-size: 11px; }
+.timeline-action { align-self: center; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 7px 10px; font-size: 11px; white-space: nowrap; }
+.timeline-action:hover { border-color: var(--jade); color: var(--jade); }
+.algorithm-card { background: #253a31; color: #f6f1e6; border-color: #253a31; }.algorithm-card .section-kicker { color: #d8ad84; }.algorithm-card dl div { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.12); padding: 10px 0; gap: 10px; font-size: 12px; }.algorithm-card dd { margin: 0; text-align: right; }.algorithm-card p:not(.section-kicker) { color: #b9c7c0; font-size: 12px; margin-top: 18px; }.algorithm-card .secondary-button { color: white; border-color: rgba(255,255,255,.25); margin-top: 10px; }
+.reader-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+.poem-panel { background: #fffdf7; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(24px, 4vw, 42px); box-shadow: var(--shadow); }
+.poem-panel > header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 18px; }.poem-panel h2 { font-family: "STKaiti", "KaiTi", serif; font-size: 38px; margin: 4px 0 0; }.poem-source { color: var(--cinnabar); font-size: 12px; letter-spacing: .1em; }
+.poem-content { padding: 22px 0; }.stanza { margin-bottom: 20px; }.stanza p { font-family: "STKaiti", "KaiTi", serif; font-size: 20px; letter-spacing: .07em; margin: 6px 0; }.stanza small { display: block; color: var(--muted); font-size: 11px; margin-top: 10px; }
+.annotation-card { background: var(--jade-soft); border-left: 3px solid var(--jade); padding: 15px 18px; border-radius: 0 10px 10px 0; }.annotation-card p { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+.chat-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 610px; overflow: hidden; }
+.chat-panel > header { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); }.chat-panel > header > div { display: flex; align-items: center; gap: 10px; }.chat-panel h3 { margin: 0; }.chat-panel header small { color: var(--muted); display: block; font-size: 10px; }
+.ai-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--jade); color: white; font-family: Georgia, serif; font-size: 12px; }
+.guide-questions { display: flex; gap: 7px; padding: 12px 18px; overflow-x: auto; border-bottom: 1px solid #eee8dd; }.guide-questions button { flex: 0 0 auto; border: 1px solid var(--line); background: transparent; color: var(--jade); border-radius: 100px; font-size: 11px; padding: 5px 10px; }
+.chat-log { flex: 1; overflow-y: auto; padding: 20px; max-height: 440px; }.message { max-width: 93%; margin-bottom: 16px; }.message.user { margin-left: auto; }.message p { white-space: pre-line; font-size: 13px; padding: 12px 15px; border-radius: 4px 14px 14px 14px; background: var(--paper); margin: 4px 0 0; }.message.user p { background: var(--jade); color: white; border-radius: 14px 4px 14px 14px; }.message-label { color: var(--muted); font-size: 10px; }.message.user .message-label { display: block; text-align: right; }
+.citations { margin-top: 8px; display: grid; gap: 6px; }.citation { border: 1px solid var(--line); background: #fffdf8; padding: 9px 11px; border-radius: 8px; font-size: 11px; }.citation summary { cursor: pointer; color: var(--jade); font-weight: 700; }.citation p { background: transparent; padding: 6px 0 0; color: var(--muted); font-size: 11px; }
+.chat-form { padding: 14px 18px 18px; border-top: 1px solid var(--line); }.chat-form textarea { width: 100%; resize: vertical; min-height: 60px; max-height: 120px; border: 1px solid var(--line); border-radius: 10px; background: #fffefa; padding: 10px 12px; color: var(--ink); }.chat-form > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }.chat-form span { color: var(--muted); font-size: 10px; }.chat-form .primary-button { padding: 8px 13px; font-size: 12px; }
+.evidence-map-panel { margin-top: 20px; }.small-note { color: var(--muted); font-size: 11px; }
+.knowledge-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; position: relative; }.map-node { border: 1px solid var(--line); border-top: 3px solid var(--node-color, var(--jade)); background: #fffefa; border-radius: 10px; padding: 14px; text-align: left; }.map-node:hover { box-shadow: var(--shadow); }.map-node span { color: var(--muted); font-size: 10px; }.map-node strong { display: block; margin: 4px 0; }.map-node small { color: var(--muted); font-size: 11px; }
+.lab-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }.scene-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }.scene { position: relative; min-height: 490px; overflow: hidden; border-radius: 14px; background: linear-gradient(180deg, #b7cdc5 0%, #dce1d6 48%, #88aaa4 49%, #365e5a 100%); transition: filter .3s ease; }.scene::after { content: ""; position: absolute; inset: 0; background: var(--scene-overlay, rgba(255,255,255,.1)); pointer-events: none; }.scene-moon { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(250,239,202,.8); top: 14%; right: 19%; }.scene-person { position: absolute; width: 17px; height: 55px; border-radius: 50% 50% 20% 20%; background: #3d4b43; left: var(--person-left, 67%); top: var(--person-top, 41%); opacity: var(--person-opacity, .6); transition: .35s ease; z-index: 2; }.scene-person::before { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #3d4b43; left: 1px; top: -9px; }
+.scene-reeds { position: absolute; bottom: 0; width: 80px; height: 210px; z-index: 3; background: repeating-linear-gradient(80deg, transparent 0 11px, #2d5144 12px 14px, transparent 15px 22px); }.scene-reeds.left { left: 4%; transform: rotate(-5deg); }.scene-reeds.right { right: 3%; height: 160px; transform: scaleX(-1); }
+.scene-ripple { position: absolute; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; height: 30px; width: 170px; left: 30%; top: 66%; }.scene-ripple.r2 { left: 52%; top: 78%; width: 120px; }.scene-mist { position: absolute; inset: 25% 0 20%; background: rgba(244,240,231,var(--mist-opacity, .35)); filter: blur(12px); z-index: 1; transition: .3s; }
+.scene > p { position: absolute; left: 8%; top: 14%; z-index: 4; max-width: 210px; font-family: "STKaiti", "KaiTi", serif; font-size: 26px; letter-spacing: .12em; color: #2d5148; }
+.observation { padding: 18px 12px 6px; }.observation span { color: var(--cinnabar); font-size: 11px; font-weight: 700; letter-spacing: .12em; }.observation p { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+.lab-controls h3 { margin-bottom: 24px; }.lab-controls label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 650; margin-top: 18px; }.lab-controls output { color: var(--jade); font-family: Georgia, serif; }.lab-controls input[type="range"] { width: 100%; accent-color: var(--jade); margin-top: 12px; }.range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+.lab-question { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }.lab-question p { color: var(--muted); font-size: 13px; }.choice-stack { display: grid; gap: 8px; }.choice-stack button { text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 9px; padding: 9px 11px; font-size: 12px; }.choice-stack button:hover { border-color: var(--jade); }.feedback { margin-top: 14px; padding: 10px 12px; background: var(--paper); border-radius: 8px; color: var(--muted); font-size: 12px; }.feedback.correct { background: var(--jade-soft); color: var(--jade-dark); }.feedback.wrong { background: var(--cinnabar-soft); color: #843e2d; }
+.review-layout { display: grid; grid-template-columns: 1.5fr .8fr; gap: 20px; }.review-main { min-height: 430px; }.empty-state { text-align: center; max-width: 500px; margin: 45px auto; }.empty-character { display: grid; place-items: center; margin: 0 auto 20px; width: 65px; height: 65px; border: 1px solid #c8bda9; color: var(--cinnabar); font-family: "STKaiti", "KaiTi", serif; font-size: 34px; border-radius: 50%; }.empty-state p { color: var(--muted); }
+.quiz-progress { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 20px; }.quiz-question { font-family: "STKaiti", "KaiTi", serif; font-size: 24px; margin-bottom: 22px; }.quiz-options { display: grid; gap: 10px; }.quiz-option { text-align: left; border: 1px solid var(--line); background: #fffefa; border-radius: 10px; padding: 13px 15px; }.quiz-option:hover { border-color: var(--jade); }.quiz-option.selected { border-color: var(--jade); background: var(--jade-soft); }.quiz-option.correct { border-color: var(--jade); background: var(--jade-soft); }.quiz-option.wrong { border-color: var(--cinnabar); background: var(--cinnabar-soft); }.quiz-actions { display: flex; justify-content: flex-end; margin-top: 22px; }.result-bars { display: grid; gap: 12px; margin: 20px 0; }.result-row { display: grid; grid-template-columns: 90px 1fr 80px; gap: 12px; align-items: center; font-size: 12px; }.result-delta { color: var(--jade); text-align: right; }.result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.report-card ul { list-style: none; padding: 0; margin: 0 0 20px; max-height: 320px; overflow-y: auto; }.report-card li { padding: 10px 0; border-bottom: 1px solid #eee8dd; color: var(--muted); font-size: 12px; }.report-card li::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--cinnabar); margin-right: 8px; vertical-align: middle; }
+.app-footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding: 20px 0 28px; color: var(--muted); font-size: 11px; }
+.ai-generated-badge { position: fixed; right: 12px; bottom: 12px; z-index: 90; background: rgba(255,253,248,.95); color: #8c3828; border: 1px solid #b4533c; border-radius: 4px; padding: 3px 8px; font-family: "SimSun", "宋体", serif; font-size: 12px; font-weight: 700; box-shadow: 0 3px 12px rgba(0,0,0,.08); pointer-events: none; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: #1f2c26; color: white; border-radius: 10px; padding: 10px 18px; opacity: 0; pointer-events: none; transition: .25s; z-index: 100; font-size: 13px; box-shadow: var(--shadow); }.toast.show { opacity: 1; transform: translate(-50%, 0); }
+dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 34px; max-width: 680px; width: calc(100% - 32px); max-height: 90vh; box-shadow: 0 30px 100px rgba(0,0,0,.25); }dialog::backdrop { background: rgba(18,28,23,.65); backdrop-filter: blur(5px); }.dialog-close { position: absolute; right: 15px; top: 12px; border: 0; background: transparent; font-size: 26px; color: var(--muted); }.about-dialog h2 { font-family: "STKaiti", "KaiTi", serif; font-size: 30px; }.about-dialog h3 { margin: 20px 0 6px; }.about-dialog p:not(.eyebrow) { color: var(--muted); font-size: 13px; }
+.quiz-option.locked { pointer-events: none; }.quiz-feedback { margin-top: 18px; border-left: 3px solid var(--jade); padding: 10px 14px; background: var(--jade-soft); font-size: 13px; }.quiz-feedback.wrong { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+body.large-font { --font-size: 19px; }body.large-font .stanza p { font-size: 24px; }
+body.high-contrast { --paper: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #303030; --line: #4c4c4c; --jade: #075b43; --jade-dark: #003e2c; --jade-soft: #e5f4ed; --cinnabar: #9b2716; }body.high-contrast .sidebar { background: #000; }body.high-contrast .hero-art, body.high-contrast .scene { filter: contrast(1.2); }
+@media (max-width: 1100px) { .app-shell { grid-template-columns: 190px minmax(0,1fr); }.workspace { padding: 0 24px; }.knowledge-grid { grid-template-columns: repeat(3, 1fr); }.hero { grid-template-columns: 1.2fr .8fr; }.reader-layout, .lab-layout { grid-template-columns: 1fr; }.chat-panel { min-height: 560px; }.knowledge-map { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1000px) { .hero { grid-template-columns: 1fr; }.hero-art { min-height: 260px; }.dashboard-grid, .path-layout, .review-layout { grid-template-columns: 1fr; } }
+@media (max-width: 780px) { .app-shell { display: block; padding-bottom: 76px; }.sidebar { position: fixed; top: auto; bottom: 0; width: 100%; height: 70px; padding: 8px 10px; background: #1f2c26; }.brand, .sidebar-note, .sidebar .about-open { display: none; }.main-nav { grid-template-columns: repeat(5, 1fr); gap: 2px; }.nav-item { justify-content: center; padding: 10px 4px; text-align: center; font-size: 10px; }.nav-item span:last-child { display: block; }.nav-index { display: none; }.workspace { padding: 0 14px; }.topbar { min-height: 82px; }.topbar h2 { font-size: 15px; }.breadcrumb { display: none; }.icon-button { padding: 6px 8px; font-size: 10px; }.top-actions { gap: 4px; }main { padding-top: 20px; }.hero { grid-template-columns: 1fr; }.hero-copy { padding: 28px 24px; }.hero-art { min-height: 250px; }.stat-row { grid-template-columns: 1fr; gap: 8px; }.stat-card { padding: 13px 18px; }.stat-card strong { font-size: 24px; }.dashboard-grid, .path-layout, .review-layout { grid-template-columns: 1fr; }.method-strip { grid-template-columns: 1fr 1fr; }.method-strip div:nth-child(2) { border-right: 0; }.method-strip div { border-bottom: 1px solid var(--line); }.section-intro { display: block; }.section-intro > button, .section-intro > .pill { margin-top: 14px; }.knowledge-grid { grid-template-columns: 1fr 1fr; }.knowledge-map { grid-template-columns: 1fr 1fr; }.timeline-item { grid-template-columns: 30px 1fr; }.timeline-action { grid-column: 2; justify-self: start; }.scene { min-height: 390px; }.app-footer { display: block; }.app-footer span { display: block; margin-bottom: 4px; }.ai-generated-badge { bottom: 78px; }.chat-panel { min-height: 600px; } }
+/* ---------- 古诗库 ---------- */
+.library-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.library-filter-panel { margin-bottom: 20px; }
+.library-controls { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 14px; align-items: end; }
+.library-controls label { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; margin-bottom: 6px; }
+.library-controls input, .library-controls select { width: 100%; border: 1px solid var(--line); background: #fffefa; color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.library-controls input:hover, .library-controls select:hover { border-color: var(--jade); }
+.library-quick { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.library-quick button, .library-tags button { border: 1px solid var(--line); background: transparent; color: var(--jade); border-radius: 100px; font-size: 11px; padding: 5px 11px; }
+.library-quick button:hover, .library-tags button:hover { border-color: var(--jade); background: var(--jade-soft); }
+.library-status { color: var(--muted); font-size: 12px; margin: 14px 0 0; }
+.library-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+.library-list-panel { display: grid; gap: 10px; }
+.library-list { display: grid; gap: 10px; }
+.library-item { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 16px; position: relative; transition: .2s ease; }
+.library-item:hover { border-color: var(--jade); }
+.library-item.selected { border-color: var(--jade); background: var(--jade-soft); box-shadow: var(--shadow); }
+.library-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.library-item strong { font-family: "STKaiti", "KaiTi", serif; font-size: 19px; }
+.library-item small { display: block; color: var(--muted); font-size: 11px; margin: 4px 0 6px; }
+.library-item p { color: var(--ink); font-family: "STKaiti", "KaiTi", serif; font-size: 14px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-item em { display: block; color: var(--jade); font-size: 11px; font-style: normal; margin-top: 6px; }
+.fav-flag { position: absolute; right: 12px; bottom: 10px; color: var(--cinnabar); font-size: 10px; font-style: normal; }
+.library-empty { margin: 30px auto; }
+.library-detail { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.library-detail > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.library-detail h2 { font-family: "STKaiti", "KaiTi", serif; font-size: 34px; margin: 4px 0 6px; }
+.poem-author { color: var(--muted); font-size: 13px; }
+.detail-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.library-poem-lines { padding: 20px 0 12px; }
+.library-poem-lines p { font-family: "STKaiti", "KaiTi", serif; font-size: 20px; letter-spacing: .06em; margin: 6px 0; }
+.library-block { border-top: 1px solid #eee8dd; padding: 16px 0 4px; }
+.library-block > strong { display: block; color: var(--cinnabar); font-size: 11px; letter-spacing: .14em; margin-bottom: 8px; }
+.library-block p { color: var(--ink); font-size: 14px; margin: 0; }
+.library-notes { margin: 0; display: grid; gap: 8px; }
+.library-notes div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; font-size: 13px; }
+.library-notes dt { font-family: "STKaiti", "KaiTi", serif; color: var(--jade-dark); font-size: 15px; }
+.library-notes dd { margin: 0; color: var(--muted); }
+.library-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.library-source-note { color: var(--muted); font-size: 11px; margin: 18px 0 0; border-top: 1px solid #eee8dd; padding-top: 12px; }
+.library-entry-panel { margin-top: 20px; }
+.library-entry-panel .panel-heading p { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.library-entry-volumes { display: flex; flex-wrap: wrap; gap: 8px; }
+.volume-pill { gap: 8px; cursor: pointer; }
+.volume-pill span { color: var(--jade); font-family: Georgia, serif; }
+.volume-pill:hover { border-color: var(--jade); background: var(--jade-soft); }
+@media (max-width: 1100px) { .library-controls { grid-template-columns: 1fr 1fr 1fr; }.library-layout { grid-template-columns: 1fr; }.library-detail { position: static; max-height: none; }.library-stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 780px) { .library-controls { grid-template-columns: 1fr; }.library-stats { grid-template-columns: 1fr; }.main-nav { grid-template-columns: repeat(6, 1fr); }.library-detail h2 { font-size: 26px; }.library-poem-lines p { font-size: 17px; }.library-notes div { grid-template-columns: 1fr; gap: 2px; }.library-entry-panel .panel-heading { display: block; }.library-entry-panel .panel-heading > button { margin-top: 12px; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <button class="brand" data-view-target="home" aria-label="返回学习首页">
+        <span class="brand-seal">文</span>
+        <span><strong>文枢</strong><small>AI 深读学伴</small></span>
+      </button>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view-target="home"><span class="nav-index">01</span><span>学习首页</span></button>
+        <button class="nav-item" data-view-target="path"><span class="nav-index">02</span><span>我的路径</span></button>
+        <button class="nav-item" data-view-target="reader"><span class="nav-index">03</span><span>循证伴读</span></button>
+        <button class="nav-item" data-view-target="lab"><span class="nav-index">04</span><span>意境实验室</span></button>
+        <button class="nav-item" data-view-target="review"><span class="nav-index">05</span><span>再测与报告</span></button>
+        <button class="nav-item" data-view-target="library"><span class="nav-index">06</span><span>古诗库</span></button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <span>本地智能模式</span>
+        <small>无需登录 · 数据留在本机</small>
+      </div>
+      <button class="text-button about-open" type="button">作品与 AI 说明</button>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="breadcrumb">大学语文 · 古诗词深读</p>
+          <h2 id="view-title">学习首页</h2>
+        </div>
+        <div class="top-actions">
+          <button id="read-page" class="icon-button" type="button" title="朗读当前诗文">朗读</button>
+          <button id="font-toggle" class="icon-button" type="button" aria-pressed="false" title="切换大字号">大字</button>
+          <button id="contrast-toggle" class="icon-button" type="button" aria-pressed="false" title="切换高对比度">高对比</button>
+          <button id="reset-demo" class="icon-button subtle" type="button">重置演示</button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="view active" id="view-home" aria-labelledby="home-heading">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">人工智能 + 文化与生活应用</p>
+              <h1 id="home-heading">从一首《蒹葭》，<br>找到适合你的深读路径。</h1>
+              <p class="hero-lead">不是替你读完，而是陪你找到证据。诊断薄弱点，安排小步任务，在循证问答和意境实验中形成自己的理解。</p>
+              <div class="hero-actions">
+                <button id="start-diagnostic" class="primary-button" type="button">开始 2 分钟诊断 <span>→</span></button>
+                <button class="secondary-button" data-view-target="reader" type="button">先读原诗</button>
+              </div>
+              <p class="micro-copy"><span class="tiny-lock">本机存储</span> 不采集姓名、学校或真实学生记录</p>
+            </div>
+            <div class="hero-art" aria-label="蒹葭诗意抽象插图，由 CSS 绘制">
+              <div class="sun"></div>
+              <div class="water-line line-one"></div>
+              <div class="water-line line-two"></div>
+              <div class="reed reed-one"></div><div class="reed reed-two"></div><div class="reed reed-three"></div>
+              <blockquote>所谓伊人<br>在水一方</blockquote>
+              <span class="art-caption">《诗经 · 秦风》</span>
+            </div>
+          </div>
+
+          <div class="stat-row" aria-label="学习概览">
+            <div class="stat-card"><span>当前综合掌握度</span><strong id="overall-mastery">32%</strong><small id="mastery-note">完成诊断后开始更新</small></div>
+            <div class="stat-card"><span>可核查文本证据</span><strong>8 则</strong><small>每则定位到原诗句</small></div>
+            <div class="stat-card"><span>本轮学习闭环</span><strong id="loop-progress">0 / 4</strong><small>诊断 · 路径 · 探究 · 再测</small></div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel path-preview-panel">
+              <div class="panel-heading">
+                <div><p class="section-kicker">为你推荐</p><h3>下一步，先从哪里读？</h3></div>
+                <button class="text-button" data-view-target="path">查看完整路径 →</button>
+              </div>
+              <div id="home-path" class="home-path-list"></div>
+            </section>
+            <aside class="panel mood-panel">
+              <p class="section-kicker">学习节奏</p>
+              <h3>此刻感觉怎么样？</h3>
+              <p>状态只用于调整任务长度，不做心理诊断，也不会影响掌握度判定。</p>
+              <div class="mood-options" role="radiogroup" aria-label="当前学习状态">
+                <button class="mood-option selected" data-mood="calm" role="radio" aria-checked="true"><strong>可以专注</strong><span>按常规节奏学习</span></button>
+                <button class="mood-option" data-mood="anxious" role="radio" aria-checked="false"><strong>有点吃力</strong><span>把任务拆短一些</span></button>
+              </div>
+              <div id="mood-message" class="gentle-message">先完成一个小任务，比一次记住所有赏析更有用。</div>
+            </aside>
+          </div>
+
+          <section class="method-strip" aria-label="文枢学习闭环">
+            <div><span>01</span><strong>诊断</strong><small>4 道题定位薄弱点</small></div>
+            <div><span>02</span><strong>深读</strong><small>回答附原诗证据</small></div>
+            <div><span>03</span><strong>探究</strong><small>调参数验证理解</small></div>
+            <div><span>04</span><strong>再测</strong><small>更新掌握度与路径</small></div>
+          </section>
+
+          <section class="panel library-entry-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">拓展阅读</p><h3>还想读别的诗？古诗库里有 85 首</h3><p>收录统编版初中语文七至九年级全部古诗词，课内 37 首、课外诵读 48 首。可按册别、朝代、体裁筛选，也可直接搜诗句或意象。</p></div>
+              <button class="secondary-button" data-view-target="library" type="button">进入古诗库 →</button>
+            </div>
+            <div class="library-entry-volumes" id="home-volume-pills"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-path" aria-labelledby="path-heading">
+          <div class="section-intro">
+            <div><p class="eyebrow">可解释的个性化</p><h1 id="path-heading">这条路径，为什么适合你？</h1><p>掌握度由答题表现更新，路径按薄弱项优先排序。你可以看到推荐理由，也可以直接选择任意一步。</p></div>
+            <button class="secondary-button" id="path-rediagnose">重新诊断</button>
+          </div>
+          <div id="knowledge-grid" class="knowledge-grid"></div>
+          <div class="path-layout">
+            <section class="panel">
+              <div class="panel-heading"><div><p class="section-kicker">动态学习路径</p><h3>本轮 5 个深读任务</h3></div><span id="path-duration" class="pill"></span></div>
+              <div id="full-path" class="timeline"></div>
+            </section>
+            <aside class="panel algorithm-card">
+              <p class="section-kicker">算法透明卡</p><h3>推荐不是黑箱</h3>
+              <dl><div><dt>初始掌握度</dt><dd>0.32</dd></div><div><dt>更新方法</dt><dd>贝叶斯知识追踪</dd></div><div><dt>排序依据</dt><dd>薄弱项优先</dd></div><div><dt>状态影响</dt><dd>只调整任务时长</dd></div></dl>
+              <p>当前参数用于轻量演示，不代表标准化测评。真正教学使用前，需要教师校准题目与参数。</p>
+              <button id="export-report-path" class="secondary-button full-width">导出我的学习证据</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-reader" aria-labelledby="reader-heading">
+          <div class="section-intro compact">
+            <div><p class="eyebrow">循证伴读</p><h1 id="reader-heading">答案旁边，永远留着原文。</h1><p>点击右侧导读或输入问题。基础模式只在内置材料中检索，找不到依据时会明确说不知道。</p></div>
+            <span class="pill evidence-pill">8 则证据 · 公版文本</span>
+          </div>
+          <div class="reader-layout">
+            <article class="poem-panel">
+              <header><div><span class="poem-source">《诗经 · 秦风》</span><h2>蒹葭</h2></div><button id="speak-poem" class="secondary-button">朗读全诗</button></header>
+              <div id="poem-content" class="poem-content"></div>
+              <div class="annotation-card"><strong>伴读提示</strong><p>先圈出三章里“没有变”的句子，再圈出“变了”的词。重复与变化，都是证据。</p></div>
+            </article>
+            <section class="chat-panel" aria-label="AI 伴读问答">
+              <header><div><span class="ai-mark">AI</span><div><h3>循证伴读</h3><small id="ai-mode-label">本地可解释检索</small></div></div><button id="clear-chat" class="text-button">清空对话</button></header>
+              <div class="guide-questions" id="guide-questions"></div>
+              <div id="chat-log" class="chat-log" aria-live="polite">
+                <div class="message assistant"><span class="message-label">文枢</span><p>你好。我会先找原诗依据，再组织回答。你可以问：“三章为什么重复？”</p></div>
+              </div>
+              <form id="chat-form" class="chat-form">
+                <label class="sr-only" for="chat-input">输入关于《蒹葭》的问题</label>
+                <textarea id="chat-input" rows="2" maxlength="180" placeholder="问一个与诗文有关的问题……" required></textarea>
+                <div><span>AI 辅助内容，请核对引文</span><button class="primary-button" type="submit">检索并回答</button></div>
+              </form>
+            </section>
+          </div>
+          <section class="panel evidence-map-panel">
+            <div class="panel-heading"><div><p class="section-kicker">知识图谱</p><h3>从字词到主旨，证据怎样连起来</h3></div><span class="small-note">点击节点可向伴读提问</span></div>
+            <div id="knowledge-map" class="knowledge-map"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-lab" aria-labelledby="lab-heading">
+          <div class="section-intro compact">
+            <div><p class="eyebrow">轻量情境探究</p><h1 id="lab-heading">如果诗中的距离可以改变呢？</h1><p>调节参数，观察画面和解释的变化。实验不替代文本阅读，而是帮助你验证“意象与形式如何影响感受”。</p></div>
+            <span class="pill">无需 VR 设备</span>
+          </div>
+          <div class="lab-layout">
+            <section class="scene-panel">
+              <div id="scene" class="scene" aria-label="随参数变化的蒹葭意境">
+                <div class="scene-moon"></div><div class="scene-mist"></div>
+                <div class="scene-person"></div>
+                <div class="scene-reeds left"></div><div class="scene-reeds right"></div>
+                <div class="scene-ripple r1"></div><div class="scene-ripple r2"></div>
+                <p id="scene-line">溯洄从之，道阻且长。</p>
+              </div>
+              <div class="observation"><span>观察记录</span><p id="scene-interpretation"></p></div>
+            </section>
+            <section class="panel lab-controls">
+              <p class="section-kicker">参数控制台</p><h3>一次只改变一个条件</h3>
+              <label for="distance">空间距离 <output id="distance-value">55</output></label>
+              <input id="distance" type="range" min="10" max="90" value="55">
+              <div class="range-labels"><span>近</span><span>远</span></div>
+              <label for="mist">水面雾气 <output id="mist-value">45</output></label>
+              <input id="mist" type="range" min="0" max="100" value="45">
+              <div class="range-labels"><span>清晰</span><span>朦胧</span></div>
+              <label for="repetition">保留章数 <output id="repetition-value">3</output></label>
+              <input id="repetition" type="range" min="1" max="3" value="3">
+              <div class="range-labels"><span>单章</span><span>三章</span></div>
+              <div class="lab-question">
+                <strong>探究判断</strong>
+                <p>当雾气变淡、伊人变近，“追寻的阻隔”就一定消失吗？</p>
+                <div class="choice-stack"><button data-lab-answer="wrong">是，看得清就能抵达</button><button data-lab-answer="correct">不一定，视觉接近不等于行动抵达</button></div>
+              </div>
+              <div id="lab-feedback" class="feedback" aria-live="polite">先调参数，再作出判断。</div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-review" aria-labelledby="review-heading">
+          <div class="section-intro">
+            <div><p class="eyebrow">再测与证据报告</p><h1 id="review-heading">读完之后，路径会发生什么变化？</h1><p>再测结果会更新掌握度。报告记录的是你的答题与操作，不给学习效果下夸张结论。</p></div>
+            <button id="start-review" class="primary-button">开始再测</button>
+          </div>
+          <div class="review-layout">
+            <section class="panel review-main">
+              <div id="review-welcome" class="empty-state"><span class="empty-character">证</span><h3>用 4 道迁移题检查理解</h3><p>题目涉及意象、章法、情境和开放阐释。答完后可以比较前后掌握度，并导出 JSON 证据报告。</p><button class="secondary-button" id="start-review-secondary">开始答题</button></div>
+              <div id="review-quiz" hidden></div>
+              <div id="review-results" hidden></div>
+            </section>
+            <aside class="panel report-card">
+              <p class="section-kicker">本轮学习证据</p><h3>真实记录，不虚构提升</h3>
+              <ul id="event-list"><li>尚未产生学习事件</li></ul>
+              <button id="export-report" class="secondary-button full-width">导出证据报告</button>
+              <button id="clear-data" class="text-button danger">清除本机学习记录</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-library" aria-labelledby="library-heading">
+          <div class="section-intro">
+            <div><p class="eyebrow">统编版初中古诗词</p><h1 id="library-heading">85 首古诗词，随时查阅。</h1><p>按册别、课内外、朝代与体裁筛选，或直接输入标题、作者、诗句、意象检索。点开任意一首，可读原文、译文、注释与赏析要点，并朗读全诗。</p></div>
+            <span class="pill" id="library-total-pill">85 首 · 六册</span>
+          </div>
+
+          <div class="library-stats" id="library-stats" aria-label="古诗库概况"></div>
+
+          <section class="panel library-filter-panel">
+            <div class="panel-heading"><div><p class="section-kicker">查询与筛选</p><h3>想读哪一首？</h3></div><button id="library-reset" class="text-button" type="button">清空条件</button></div>
+            <div class="library-controls">
+              <div class="library-search">
+                <label for="library-keyword">关键词</label>
+                <input id="library-keyword" type="search" maxlength="40" placeholder="标题、作者、诗句、意象，如：李白 / 明月 / 思乡" autocomplete="off">
+              </div>
+              <div class="library-select">
+                <label for="library-volume">册别</label>
+                <select id="library-volume"><option value="all">全部册别</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-kind">课内外</label>
+                <select id="library-kind"><option value="all">全部</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-dynasty">朝代</label>
+                <select id="library-dynasty"><option value="all">全部朝代</option></select>
+              </div>
+              <div class="library-select">
+                <label for="library-genre">体裁</label>
+                <select id="library-genre"><option value="all">全部体裁</option></select>
+              </div>
+            </div>
+            <div class="library-quick" id="library-quick" aria-label="常用检索"></div>
+            <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <div class="library-layout">
+            <section class="library-list-panel" aria-label="古诗列表">
+              <div id="library-list" class="library-list"></div>
+              <button id="library-more" class="secondary-button full-width" type="button" hidden>继续显示更多</button>
+            </section>
+            <article class="poem-panel library-detail" id="library-detail" aria-live="polite"></article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer"><span>文枢 · 让每一次深读都有据可循</span><span>团队：岳增强 / 杨惠媛 / 薛圣曦</span></footer>
+    </div>
+  </div>
+
+  <div class="ai-generated-badge" title="本作品部分代码、文字与界面素材由 AI 辅助生成">部分AI生成</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="diagnostic-dialog" class="quiz-dialog">
+    <button class="dialog-close" data-close-dialog aria-label="关闭诊断">×</button>
+    <div id="diagnostic-content"></div>
+  </dialog>
+
+  <dialog id="about-dialog" class="about-dialog">
+    <button class="dialog-close" data-close-about aria-label="关闭说明">×</button>
+    <p class="eyebrow">作品说明</p><h2>文枢 · AI 古诗词深读学伴</h2>
+    <p>面向大学语文与传统文化课程的轻量网页应用。以《蒹葭》为完整深读示例，使用贝叶斯知识追踪、中文证据检索与参数化情境探究；另收录统编版初中语文七至九年级全部 85 首古诗词，支持查询、筛选、浏览与朗读。</p>
+    <h3>团队分工</h3><p>队长岳增强：AI 工具使用、需求与方案构思、生成结果筛选和代码复核。队员杨惠媛：功能实操、可用性检查、连续录屏与素材整理。队员薛圣曦：提供资金支持和后勤保障。</p>
+    <h3>公开链接</h3><p>公开代码仓库：<a href="https://github.com/yue976/knn" target="_blank" rel="noopener noreferrer">github.com/yue976/knn</a>。作品源码与文档已公开，仓库保持长期有效。</p>
+    <h3>AI 使用声明</h3><p>本作品的部分方案文字、界面设计、代码和文档由 WorkBuddy AI 辅助生成，团队需实际审阅、测试并说明修改过程。应用界面的固定标识为“部分AI生成”。当前演示不调用外部大模型，不使用真实学生数据。</p>
+    <h3>边界</h3><p>掌握度是演示性估计，不是心理或学业诊断；AI 回答可能出错，请核对原诗与教师指导。情绪选项仅调整任务长度。古诗库原文以教材为准，译文、注释与赏析要点为学习辅助内容。</p>
+  </dialog>
+
+  <script>
+
+/* ==== src/poems/grade7a.js ==== */
+// 统编版初中语文古诗词 · 七年级上册（共 12 首）
+// 字段说明：id 唯一标识；lines 原文分行；translation 现代汉语译文；
+// notes 重点字词；imagery 意象；emotion 情感主旨；appreciation 赏析要点。
+
+const GRADE_7A = [
+  {
+    id: 'guan-cang-hai', title: '观沧海', author: '曹操', dynasty: '东汉末',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课内', genre: '乐府诗',
+    lines: [
+      '东临碣石，以观沧海。',
+      '水何澹澹，山岛竦峙。',
+      '树木丛生，百草丰茂。',
+      '秋风萧瑟，洪波涌起。',
+      '日月之行，若出其中；',
+      '星汉灿烂，若出其里。',
+      '幸甚至哉，歌以咏志。'
+    ],
+    translation: '向东登上碣石山，来观赏苍茫的大海。海水多么宽阔浩荡，山岛高高地挺立在海边。树木一丛丛生长，百草丰美繁茂。秋风吹动树木发出萧瑟之声，巨大的波涛汹涌翻腾。日月的运行，好像是从这大海中升起又落下；银河星光灿烂，也好像发源于大海的怀抱里。庆幸得很啊，就用歌声来抒发心志。',
+    notes: [
+      { term: '临', meaning: '登上，到达。' },
+      { term: '澹澹', meaning: '水波荡漾的样子。' },
+      { term: '竦峙', meaning: '高高地挺立。竦，同“耸”。' },
+      { term: '星汉', meaning: '银河。' },
+      { term: '幸甚至哉', meaning: '幸运得很，好极了。乐府诗套语。' }
+    ],
+    imagery: ['沧海', '山岛', '洪波', '日月', '星汉'],
+    emotion: '借大海的博大开阔，抒发统一天下、建功立业的豪情壮志。',
+    appreciation: '前六句写实景，由近及远、由静到动；后四句借想象把大海与日月星辰相连，由眼前景升华为胸中志。全诗以景言志，境界宏阔，是建安风骨的代表作。'
+  },
+  {
+    id: 'wen-wang-chang-ling', title: '闻王昌龄左迁龙标遥有此寄', author: '李白', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课内', genre: '七言绝句',
+    lines: [
+      '杨花落尽子规啼，闻道龙标过五溪。',
+      '我寄愁心与明月，随君直到夜郎西。'
+    ],
+    translation: '柳絮落尽、杜鹃啼叫的暮春时节，听说你被贬为龙标尉，要经过五溪远赴任所。我把满怀的愁绪托付给明月，让它一路陪伴你直到夜郎以西。',
+    notes: [
+      { term: '左迁', meaning: '古人尊右卑左，故称降职为左迁。' },
+      { term: '龙标', meaning: '唐代县名，今湖南黔阳一带。此处代指王昌龄。' },
+      { term: '五溪', meaning: '指今湖南西部五条溪流，泛指荒远之地。' },
+      { term: '夜郎', meaning: '唐代夜郎县，在今湖南沅陵一带。' }
+    ],
+    imagery: ['杨花', '子规', '明月'],
+    emotion: '对友人遭贬的深切同情与牵挂，以及不因距离而减的友情。',
+    appreciation: '首句以杨花、子规两种暮春意象渲染离愁，次句点明贬所之远。后两句把抽象的“愁心”托付给明月，让明月成为传递情意的信使，想象奇特而情感真挚。'
+  },
+  {
+    id: 'ci-bei-gu-shan', title: '次北固山下', author: '王湾', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课内', genre: '五言律诗',
+    lines: [
+      '客路青山外，行舟绿水前。',
+      '潮平两岸阔，风正一帆悬。',
+      '海日生残夜，江春入旧年。',
+      '乡书何处达？归雁洛阳边。'
+    ],
+    translation: '旅途延伸在青山之外，船儿行驶在碧绿的江水之前。潮水涨平，两岸显得更加开阔；顺风行船，白帆高悬。海上的旭日从残夜中升起，江上的春意已先闯入旧年。寄回故乡的家书要往哪里送达？就让北归的大雁捎到洛阳那边。',
+    notes: [
+      { term: '次', meaning: '停宿。此处指停泊。' },
+      { term: '风正', meaning: '顺风且风力温和。' },
+      { term: '残夜', meaning: '夜将尽未尽之时。' },
+      { term: '归雁', meaning: '北归的大雁，古人以为雁能传书。' }
+    ],
+    imagery: ['青山', '绿水', '潮水', '白帆', '海日', '归雁'],
+    emotion: '旅途中的乡愁，同时含有新事物孕育于旧事物之中的哲理与开阔胸襟。',
+    appreciation: '“潮平两岸阔，风正一帆悬”以工整对仗写江面开阔、行船顺利。“海日生残夜，江春入旧年”既写时令交替的自然景象，又寓新事物必将取代旧事物的哲理，成为千古名句。'
+  },
+  {
+    id: 'tian-jing-sha', title: '天净沙·秋思', author: '马致远', dynasty: '元',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课内', genre: '散曲',
+    lines: [
+      '枯藤老树昏鸦，',
+      '小桥流水人家，',
+      '古道西风瘦马。',
+      '夕阳西下，',
+      '断肠人在天涯。'
+    ],
+    translation: '枯萎的藤蔓、苍老的树木、黄昏归巢的乌鸦；小小的桥、流动的水、炊烟人家；古老的道路、萧瑟的秋风、瘦弱的马。夕阳向西沉落，漂泊天涯的游子愁断了肝肠。',
+    notes: [
+      { term: '天净沙', meaning: '曲牌名。' },
+      { term: '昏鸦', meaning: '黄昏时归巢的乌鸦。' },
+      { term: '断肠人', meaning: '形容悲伤到极点的人，此处指漂泊游子。' },
+      { term: '天涯', meaning: '极远的地方，指远离故乡。' }
+    ],
+    imagery: ['枯藤', '老树', '昏鸦', '小桥', '流水', '古道', '西风', '瘦马', '夕阳'],
+    emotion: '深沉的思乡之情与漂泊无依的孤寂悲凉。',
+    appreciation: '前三句纯用名词并列，九个意象不着一字议论，却层层渲染出荒凉萧瑟的氛围。“小桥流水人家”以温馨反衬游子之孤，末句“断肠人在天涯”点明主旨。全曲被誉为“秋思之祖”。'
+  },
+  {
+    id: 'e-mei-shan-yue-ge', title: '峨眉山月歌', author: '李白', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '峨眉山月半轮秋，影入平羌江水流。',
+      '夜发清溪向三峡，思君不见下渝州。'
+    ],
+    translation: '峨眉山前挂着半轮秋月，月影映入平羌江，随江水一同流动。夜间乘船从清溪出发驶向三峡，思念友人却不得相见，船已顺流下到渝州。',
+    notes: [
+      { term: '半轮秋', meaning: '半轮秋月。' },
+      { term: '平羌', meaning: '平羌江，即今青衣江。' },
+      { term: '清溪', meaning: '清溪驿，在今四川犍为。' },
+      { term: '渝州', meaning: '今重庆一带。' }
+    ],
+    imagery: ['峨眉山月', '平羌江水', '清溪', '三峡'],
+    emotion: '青年李白出蜀远游时对故乡与友人的依恋，以及豪迈洒脱的行旅情怀。',
+    appreciation: '短短二十八字连用五个地名（峨眉山、平羌、清溪、三峡、渝州），却因月影与江水贯穿而毫无堆砌之感。“影入平羌江水流”写月影随水流动，既写景又暗寓行舟，实为神来之笔。'
+  },
+  {
+    id: 'jiang-nan-feng-li-gui-nian', title: '江南逢李龟年', author: '杜甫', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '岐王宅里寻常见，崔九堂前几度闻。',
+      '正是江南好风景，落花时节又逢君。'
+    ],
+    translation: '当年在岐王府第里常常能见到你的身影，在崔九的厅堂前也曾多次听你歌唱。如今正是江南风景秀美的时候，在落花纷飞的暮春又与你重逢。',
+    notes: [
+      { term: '李龟年', meaning: '唐代著名音乐家，安史之乱后流落江南。' },
+      { term: '岐王', meaning: '唐玄宗之弟李范。' },
+      { term: '寻常', meaning: '经常，时常。' },
+      { term: '君', meaning: '指李龟年。' }
+    ],
+    imagery: ['江南好风景', '落花'],
+    emotion: '对开元盛世的追忆，对战乱后人事全非的深沉感慨。',
+    appreciation: '前两句追忆昔年繁华，后两句写今日飘零。“落花时节”既指自然时令，也暗喻大唐国运衰败与两人身世飘零。以乐景写哀情，语极平淡而意极沉痛。'
+  },
+  {
+    id: 'xing-jun-jiu-ri', title: '行军九日思长安故园', author: '岑参', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '五言绝句',
+    lines: [
+      '强欲登高去，无人送酒来。',
+      '遥怜故园菊，应傍战场开。'
+    ],
+    translation: '勉强想要登高望远，却没有人像王弘送酒那样来送酒。远远怜惜故乡长安的菊花，此时应该正开在战场旁边。',
+    notes: [
+      { term: '九日', meaning: '指农历九月初九重阳节，古人此日登高、饮菊花酒。' },
+      { term: '送酒', meaning: '用陶渊明重阳无酒、王弘派人送酒的典故。' },
+      { term: '故园', meaning: '故乡，此处指长安。' },
+      { term: '傍', meaning: '靠近，紧挨。' }
+    ],
+    imagery: ['登高', '菊花', '战场'],
+    emotion: '战乱中对故乡的思念，以及对饱经战火百姓的深切同情。',
+    appreciation: '“强欲”“无人”写出重阳行军中的孤寂与无奈。后两句不直接写思乡，而设想故园菊花开在战场旁，将个人乡愁与时代战乱融为一炉，哀而不伤而意蕴深远。'
+  },
+  {
+    id: 'ye-shang-shou-xiang-cheng', title: '夜上受降城闻笛', author: '李益', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '回乐烽前沙似雪，受降城外月如霜。',
+      '不知何处吹芦管，一夜征人尽望乡。'
+    ],
+    translation: '回乐烽前的沙地洁白如雪，受降城外的月色清冷似霜。不知从何处传来芦管的吹奏声，整夜守边的征人都在遥望故乡。',
+    notes: [
+      { term: '受降城', meaning: '唐代为防御突厥所筑的军城。' },
+      { term: '回乐烽', meaning: '烽火台名，在今宁夏灵武一带。' },
+      { term: '芦管', meaning: '笛子一类的吹奏乐器。' },
+      { term: '征人', meaning: '守边出征的士兵。' }
+    ],
+    imagery: ['沙似雪', '月如霜', '芦管声'],
+    emotion: '边塞将士长夜戍守的孤寂与浓烈的思乡之情。',
+    appreciation: '前两句以“似雪”“如霜”两个比喻写边地夜景的清冷孤寂，为后文蓄势。后两句由听觉入手，以“尽”字写出征人思乡之普遍与深重，情调苍凉而不失壮阔。'
+  },
+  {
+    id: 'qiu-ci', title: '秋词', author: '刘禹锡', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '自古逢秋悲寂寥，我言秋日胜春朝。',
+      '晴空一鹤排云上，便引诗情到碧霄。'
+    ],
+    translation: '自古以来，人们遇到秋天就悲叹寂寥，我却说秋天胜过春天的早晨。晴朗的天空中一只白鹤冲破云层飞上，便把满腔诗情引到了碧蓝的云霄。',
+    notes: [
+      { term: '寂寥', meaning: '冷清，寂寞。' },
+      { term: '春朝', meaning: '春天的早晨，泛指春天。' },
+      { term: '排云', meaning: '冲破云层。' },
+      { term: '碧霄', meaning: '蓝天，青天。' }
+    ],
+    imagery: ['晴空', '白鹤', '碧霄'],
+    emotion: '一反悲秋传统，表现乐观豪迈、奋发向上的精神。',
+    appreciation: '首句概括千古悲秋传统，次句陡然翻转为“胜春朝”，形成强烈反差。“晴空一鹤排云上”以一个昂扬向上的形象把抽象诗情具象化，展现出诗人虽遭贬谪仍旷达乐观的胸怀。'
+  },
+  {
+    id: 'ye-yu-ji-bei', title: '夜雨寄北', author: '李商隐', dynasty: '唐',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '君问归期未有期，巴山夜雨涨秋池。',
+      '何当共剪西窗烛，却话巴山夜雨时。'
+    ],
+    translation: '你来信询问归期，我却还没有确定的日期；巴山今夜下着秋雨，池水涨满。什么时候我们才能在西窗下共同剪烛长谈，回味今夜巴山雨中的相思之情？',
+    notes: [
+      { term: '寄北', meaning: '寄给北方的人，一说指妻子，一说指友人。' },
+      { term: '巴山', meaning: '泛指今四川、重庆一带的山地。' },
+      { term: '何当', meaning: '什么时候能够。' },
+      { term: '却话', meaning: '回头谈起。却，回顾。' }
+    ],
+    imagery: ['巴山夜雨', '秋池', '西窗烛'],
+    emotion: '羁旅中的思念与对重逢的深切期盼。',
+    appreciation: '“巴山夜雨”在诗中出现两次：第一次是眼前的孤寂实景，第二次是未来重逢时追忆的话题。虚实交错、今昔回环，把思念写得层层深入又含蓄隽永。'
+  },
+  {
+    id: 'shi-yi-yue-si-ri', title: '十一月四日风雨大作', author: '陆游', dynasty: '宋',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '僵卧孤村不自哀，尚思为国戍轮台。',
+      '夜阑卧听风吹雨，铁马冰河入梦来。'
+    ],
+    translation: '我直挺挺地躺在这孤村里并不为自己哀伤，心中还想着为国家去戍守轮台。夜将尽时躺着听窗外风雨呼啸，铁甲战马踏过冰河的情景便进入梦中。',
+    notes: [
+      { term: '僵卧', meaning: '躺卧不起，形容年老多病。' },
+      { term: '轮台', meaning: '汉代西域地名，此处泛指边关。' },
+      { term: '夜阑', meaning: '夜将尽的时候。' },
+      { term: '铁马冰河', meaning: '披着铁甲的战马越过结冰的河流，形容战斗场景。' }
+    ],
+    imagery: ['孤村', '风吹雨', '铁马冰河'],
+    emotion: '虽年老病弱仍念念不忘报效国家、收复失地的爱国情怀。',
+    appreciation: '前两句写现实的“老”与“孤”，后两句写梦境中的“铁马冰河”，现实与梦境形成巨大张力。以“僵卧”起而以“铁马”收，愈见其志之坚，是陆游爱国诗的典型写法。'
+  },
+  {
+    id: 'tong-guan', title: '潼关', author: '谭嗣同', dynasty: '清',
+    volume: '七上', volumeLabel: '七年级上册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '终古高云簇此城，秋风吹散马蹄声。',
+      '河流大野犹嫌束，山入潼关不解平。'
+    ],
+    translation: '自古以来高耸的云层簇拥着这座雄城，秋风吹散了嗒嗒的马蹄声。黄河奔流在广阔原野上，还嫌被束缚得太紧；群山进入潼关，也不再收敛它们的高低起伏。',
+    notes: [
+      { term: '终古', meaning: '久远，自古以来。' },
+      { term: '簇', meaning: '聚集，簇拥。' },
+      { term: '束', meaning: '约束，束缚。' },
+      { term: '不解平', meaning: '不懂得什么是平坦，形容山势起伏不平。' }
+    ],
+    imagery: ['高云', '雄城', '秋风', '黄河', '群山'],
+    emotion: '青年诗人渴望冲决束缚、施展抱负的豪迈气概。',
+    appreciation: '前两句写潼关的险要与寂寥，后两句借黄河“嫌束”、群山“不解平”赋予山水以人的性格，实为诗人内心冲决羁绊、追求自由的心声投射。写景中见性情，气势雄健。'
+  }
+];
+
+/* ==== src/poems/grade7b.js ==== */
+// 统编版初中语文古诗词 · 七年级下册（共 14 首）
+
+const GRADE_7B = [
+  {
+    id: 'mu-lan-shi', title: '木兰诗', author: '北朝民歌', dynasty: '南北朝',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '乐府民歌',
+    lines: [
+      '唧唧复唧唧，木兰当户织。不闻机杼声，唯闻女叹息。',
+      '问女何所思，问女何所忆。女亦无所思，女亦无所忆。',
+      '昨夜见军帖，可汗大点兵，军书十二卷，卷卷有爷名。',
+      '阿爷无大儿，木兰无长兄，愿为市鞍马，从此替爷征。',
+      '东市买骏马，西市买鞍鞯，南市买辔头，北市买长鞭。',
+      '旦辞爷娘去，暮宿黄河边，不闻爷娘唤女声，但闻黄河流水鸣溅溅。',
+      '旦辞黄河去，暮至黑山头，不闻爷娘唤女声，但闻燕山胡骑鸣啾啾。',
+      '万里赴戎机，关山度若飞。朔气传金柝，寒光照铁衣。',
+      '将军百战死，壮士十年归。',
+      '归来见天子，天子坐明堂。策勋十二转，赏赐百千强。',
+      '可汗问所欲，木兰不用尚书郎，愿驰千里足，送儿还故乡。',
+      '爷娘闻女来，出郭相扶将；阿姊闻妹来，当户理红妆；',
+      '小弟闻姊来，磨刀霍霍向猪羊。',
+      '开我东阁门，坐我西阁床，脱我战时袍，著我旧时裳。',
+      '当窗理云鬓，对镜帖花黄。',
+      '出门看火伴，火伴皆惊忙：同行十二年，不知木兰是女郎。',
+      '雄兔脚扑朔，雌兔眼迷离；双兔傍地走，安能辨我是雄雌？'
+    ],
+    translation: '叹息声一声接一声，木兰对着门织布。听不到织机声，只听见女儿的叹息。问她想什么、忆什么，她都说没有。昨夜见到征兵文书，可汗大规模征兵，十二卷军书每卷都有父亲的名字。父亲没有大儿子，木兰没有长兄，愿意去集市买鞍马，替父亲出征。分别在东西南北四市买齐骏马、鞍鞯、辔头、长鞭。清晨辞别父母，傍晚宿在黄河边，听不到父母唤女声，只听见黄河流水声；再辞别黄河，傍晚到黑山头，听不到父母唤女声，只听见燕山胡骑嘶鸣。万里奔赴战场，飞越关山。北方的寒气传来打更声，冷月照着铁甲战衣。将军百战牺牲，壮士十年归来。回朝见天子，天子坐在明堂，封赏极高。可汗问她想要什么，木兰不要尚书郎，只愿骑千里马回故乡。父母听说女儿回来，出城相扶迎接；姐姐听说妹妹回来，对着门梳妆；弟弟听说姐姐回来，磨刀杀猪羊。打开东阁门，坐上西阁床，脱下战袍，换上旧裳，对着窗梳理鬓发，照镜贴花黄。出门见同行伙伴，伙伴都惊讶：同行十二年，不知木兰是女郎。雄兔脚扑朔，雌兔眼迷离，两兔贴着地面跑，怎能分辨我是雄是雌？',
+    notes: [
+      { term: '唧唧', meaning: '叹息声，一说织机声。' },
+      { term: '可汗', meaning: '古代西北民族对最高统治者的称呼。' },
+      { term: '市', meaning: '买。' },
+      { term: '朔气传金柝', meaning: '北方的寒气传来打更声。金柝，古时军中打更用的器具。' },
+      { term: '策勋十二转', meaning: '记功很多。策勋，记功；转，勋级。' },
+      { term: '火伴', meaning: '同伍的士兵。火，同“伙”。' }
+    ],
+    imagery: ['机杼声', '黄河', '黑山', '燕山', '朔气', '金柝', '铁衣', '明堂', '云鬓', '花黄'],
+    emotion: '木兰替父从军的孝义、巾帼不让须眉的英勇，以及不慕功名、眷恋家园的情怀。',
+    appreciation: '全诗以时间为序，详写从军前、辞别、征战、归来，略写十年战场，形成张弛有度的叙事节奏。“不闻爷娘唤女声”两次反复，以听觉对比写思亲之切。结尾以双兔作比喻，诙谐中见自豪。诗中既有民歌的质朴明快，又不失英雄气概。'
+  },
+  {
+    id: 'deng-you-zhou-tai-ge', title: '登幽州台歌', author: '陈子昂', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '古体诗',
+    lines: [
+      '前不见古人，',
+      '后不见来者。',
+      '念天地之悠悠，',
+      '独怆然而涕下。'
+    ],
+    translation: '往前看不见古代的贤君，往后望不见未来的知音。想到宇宙天地无穷无尽，我独自悲伤感慨，禁不住流下眼泪。',
+    notes: [
+      { term: '幽州台', meaning: '即蓟北楼，故址在今北京西南。' },
+      { term: '古人', meaning: '指古代的贤君明主。' },
+      { term: '来者', meaning: '指后世的知音。' },
+      { term: '悠悠', meaning: '形容无穷无尽的样子。' },
+      { term: '怆然', meaning: '悲伤的样子。' }
+    ],
+    imagery: ['幽州台', '天地', '悠悠'],
+    emotion: '怀才不遇的孤寂悲凉，以及在广阔时空面前的生命孤独感。',
+    appreciation: '前两句以“不见”反复，写出时间的不可追与不可待；第三句“念天地之悠悠”把视野由人事扩展到宇宙，境界骤然宏阔；末句“独”字收束，孤独立现。全诗仅二十二字，却把个体生命置于无穷时空中，苍凉雄浑。'
+  },
+  {
+    id: 'wang-yue', title: '望岳', author: '杜甫', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '五言古诗',
+    lines: [
+      '岱宗夫如何？齐鲁青未了。',
+      '造化钟神秀，阴阳割昏晓。',
+      '荡胸生曾云，决眦入归鸟。',
+      '会当凌绝顶，一览众山小。'
+    ],
+    translation: '泰山到底怎么样？横跨齐鲁两地，苍翠的山色望不到尽头。大自然把神奇和秀美都聚集在这里，高耸的山峰把山南山北分隔成明暗两个区域。层云生起，使人心胸荡漾；极目远望，归鸟尽收眼底。一定要登上泰山的顶峰，俯瞰群山是多么渺小。',
+    notes: [
+      { term: '岱宗', meaning: '对泰山的尊称。泰山又名岱山，五岳之首。' },
+      { term: '青未了', meaning: '山色青翠，绵延不绝，望不到尽头。' },
+      { term: '造化钟神秀', meaning: '大自然把神奇和秀美聚集在这里。钟，聚集。' },
+      { term: '割昏晓', meaning: '山高遮日，山南山北明暗分明。割，分割。' },
+      { term: '决眦', meaning: '眼眶欲裂，形容极目远望。眦，眼眶。' },
+      { term: '会当', meaning: '终当，一定要。' }
+    ],
+    imagery: ['岱宗', '齐鲁青', '曾云', '归鸟', '绝顶', '众山'],
+    emotion: '青年杜甫对泰山的赞叹，以及勇攀高峰、俯视一切的雄心壮志。',
+    appreciation: '首联以设问起笔，以距离之远写山之绵延；颔联“钟”“割”两个动词炼字精妙，写出山的灵秀与高峻；颈联由望山转入观云看鸟，景中见人；尾联“会当凌绝顶”由望岳升华为登岳之志，成为激励后人的名句。'
+  },
+  {
+    id: 'deng-fei-lai-feng', title: '登飞来峰', author: '王安石', dynasty: '宋',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '七言绝句',
+    lines: [
+      '飞来山上千寻塔，闻说鸡鸣见日升。',
+      '不畏浮云遮望眼，自缘身在最高层。'
+    ],
+    translation: '飞来峰上矗立着极高的宝塔，听说鸡鸣时分在塔上就能看见旭日东升。不怕浮云遮挡我远望的视线，只因为我站在最高层之上。',
+    notes: [
+      { term: '飞来峰', meaning: '在今浙江杭州灵隐寺前。' },
+      { term: '千寻塔', meaning: '极高之塔。寻，古代长度单位，八尺为一寻。' },
+      { term: '浮云', meaning: '暗喻奸邪小人或眼前的困难阻碍。' },
+      { term: '自缘', meaning: '只因为。' }
+    ],
+    imagery: ['飞来峰', '千寻塔', '鸡鸣', '日升', '浮云'],
+    emotion: '高瞻远瞩、不畏奸邪的豪情，以及变法图强的政治抱负。',
+    appreciation: '前两句以塔之高写立足点之高，为后文蓄势。后两句由景入理，“浮云”既是实景也是象征，“最高层”既指塔顶也指思想境界。全诗景与理融为一体，是宋诗以理入诗的代表作。'
+  },
+  {
+    id: 'you-shan-xi-cun', title: '游山西村', author: '陆游', dynasty: '宋',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '七言律诗',
+    lines: [
+      '莫笑农家腊酒浑，丰年留客足鸡豚。',
+      '山重水复疑无路，柳暗花明又一村。',
+      '萧鼓追随春社近，衣冠简朴古风存。',
+      '从今若许闲乘月，拄杖无时夜叩门。'
+    ],
+    translation: '不要笑话农家腊月酿的酒浑浊，丰收之年留客有丰盛的鸡豚。重重山峦、条条溪水让人怀疑前路已尽，柳荫浓暗、鲜花明艳之处忽然又出现一个村庄。吹箫击鼓的声音一路相随，春社日已近；村民衣着简朴，古老的乡风依然保存。从今往后如果允许我趁着月色闲游，我将拄着拐杖随时来敲响柴门。',
+    notes: [
+      { term: '腊酒', meaning: '腊月酿造的酒。' },
+      { term: '豚', meaning: '小猪，此处泛指猪肉。' },
+      { term: '山重水复', meaning: '山峦重重，溪水条条。' },
+      { term: '春社', meaning: '古代立春后祭祀土地神的节日。' },
+      { term: '无时', meaning: '随时，没有定时。' }
+    ],
+    imagery: ['腊酒', '鸡豚', '山重水复', '柳暗花明', '春社', '月色'],
+    emotion: '对淳朴民风的赞美与留恋，以及困境中忽见转机的哲理感悟。',
+    appreciation: '首联写农家待客之诚，颔联“山重水复疑无路，柳暗花明又一村”既写行路所见，又寓人生哲理，成为传诵千古的格言。颈联写春社风俗，尾联表达愿常来此地的深情。全诗景、情、理交融，格调清新。'
+  },
+  {
+    id: 'ji-hai-za-shi', title: '己亥杂诗·其五', author: '龚自珍', dynasty: '清',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课内', genre: '七言绝句',
+    lines: [
+      '浩荡离愁白日斜，吟鞭东指即天涯。',
+      '落红不是无情物，化作春泥更护花。'
+    ],
+    translation: '浩浩荡荡的离愁随着夕阳西斜而涌上心头，马鞭向东一指，从此便远赴天涯。飘落的花瓣并非无情之物，化作春天的泥土，反而更能滋养新花。',
+    notes: [
+      { term: '浩荡', meaning: '广大深远，形容离愁之盛。' },
+      { term: '吟鞭', meaning: '诗人手里的马鞭。' },
+      { term: '天涯', meaning: '极远的地方，指诗人辞官南归。' },
+      { term: '落红', meaning: '飘落的花瓣，诗人自比。' }
+    ],
+    imagery: ['白日斜', '吟鞭', '落红', '春泥', '花'],
+    emotion: '辞官南归的离愁，以及虽处境不佳仍愿为国效力、培育人才的无私情怀。',
+    appreciation: '前两句写离京时的怅惘与决绝，后两句以“落红”自喻，把凋零转化为新生。“不是无情物”先否定后肯定，“更护花”翻出新意。全诗以花喻人，哀而不伤，见出诗人崇高的精神境界。'
+  },
+  {
+    id: 'zhu-li-guan', title: '竹里馆', author: '王维', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '五言绝句',
+    lines: [
+      '独坐幽篁里，弹琴复长啸。',
+      '深林人不知，明月来相照。'
+    ],
+    translation: '独自坐在幽深的竹林里，一边弹琴一边长声吟啸。竹林深处无人知晓，只有明月前来相照。',
+    notes: [
+      { term: '幽篁', meaning: '幽深的竹林。篁，竹林。' },
+      { term: '长啸', meaning: '长声吟啸，古人抒发情感的方式。' },
+      { term: '深林', meaning: '指幽篁所在的竹林深处。' }
+    ],
+    imagery: ['幽篁', '琴声', '长啸', '深林', '明月'],
+    emotion: '宁静淡泊、超然物外的隐逸心境，以及与自然相知的闲适。',
+    appreciation: '前两句写人的活动，后两句写环境与月的映照。“人不知”写出尘世的隔绝，“明月来相照”则把明月写成知己。全诗以动衬静，琴声、长啸反衬出竹林之幽，末句一个“来”字尽显物我相亲的禅意。'
+  },
+  {
+    id: 'chun-ye-luo-cheng-wen-di', title: '春夜洛城闻笛', author: '李白', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '谁家玉笛暗飞声，散入春风满洛城。',
+      '此夜曲中闻折柳，何人不起故园情。'
+    ],
+    translation: '不知是谁家的玉笛暗暗传出笛声，随着春风飘散，传遍整个洛阳城。今夜听到曲中吹奏的《折杨柳》，有谁不会勾起对故乡的思念之情？',
+    notes: [
+      { term: '暗飞声', meaning: '因夜深而笛声不知从何处传来。' },
+      { term: '洛城', meaning: '洛阳。' },
+      { term: '折柳', meaning: '即《折杨柳》曲，汉唐送别曲，寄托离愁。' },
+      { term: '故园', meaning: '故乡，家园。' }
+    ],
+    imagery: ['玉笛声', '春风', '洛城', '折柳曲'],
+    emotion: '由笛声引发的思乡之情，以及对故乡的深切眷恋。',
+    appreciation: '“暗”字写出笛声来路不明，“散”“满”则把笛声写得有形有量，仿佛弥漫全城。后两句点出《折柳》这一送别曲，并以反问“何人不起”把个人乡思推及所有人，情感由己及人，愈见深广。'
+  },
+  {
+    id: 'feng-ru-jing-shi', title: '逢入京使', author: '岑参', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '故园东望路漫漫，双袖龙钟泪不干。',
+      '马上相逢无纸笔，凭君传语报平安。'
+    ],
+    translation: '向东遥望故乡长安，道路漫长遥远，双袖已沾满泪水仍不能止住。在马背上与你相遇，没有纸笔可以写信，只好托你带个口信，向家人报个平安。',
+    notes: [
+      { term: '故园', meaning: '故乡，此处指长安。' },
+      { term: '漫漫', meaning: '路途遥远的样子。' },
+      { term: '龙钟', meaning: '沾湿的样子。' },
+      { term: '凭', meaning: '托付，请求。' }
+    ],
+    imagery: ['东望', '漫漫路', '双袖泪', '马', '口信'],
+    emotion: '远离故乡的思乡之苦，以及行军途中不便写信的无奈与对家人的牵挂。',
+    appreciation: '前两句写思乡之切，泪湿双袖；后两句写马上相逢、无纸无笔的窘迫，转而托人带口信。“报平安”三字极朴素，却把游子千言万语凝成一句，含蓄深挚。全诗不事雕琢而真情动人。'
+  },
+  {
+    id: 'wan-chun', title: '晚春', author: '韩愈', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '草树知春不久归，百般红紫斗芳菲。',
+      '杨花榆荚无才思，惟解漫天作雪飞。'
+    ],
+    translation: '花草树木知道春天不久就要归去，于是万紫千红竞相绽放，争夺芳菲。杨花和榆荚没有这样的人才与情思，只懂得漫天飞舞，化作白雪飘落。',
+    notes: [
+      { term: '不久归', meaning: '春天不久就要过去。' },
+      { term: '斗芳菲', meaning: '竞相开放，争比芳香艳丽。' },
+      { term: '才思', meaning: '才华和情思。' },
+      { term: '榆荚', meaning: '榆树的果实，形似铜钱，俗称榆钱。' },
+      { term: '惟解', meaning: '只懂得，只会。' }
+    ],
+    imagery: ['草树', '红紫', '芳菲', '杨花', '榆荚', '雪飞'],
+    emotion: '对晚春景色的欣赏，并借杨花榆荚寄寓对平凡者的赞许。',
+    appreciation: '前两句写群芳争艳的热闹，后两句写杨花榆荚的“无才思”。表面似在贬抑，实则写出它们虽无姿色却也尽力装点春光的可爱。全诗用拟人手法，幽默风趣，寓庄于谐。'
+  },
+  {
+    id: 'bo-qin-huai', title: '泊秦淮', author: '杜牧', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '烟笼寒水月笼沙，夜泊秦淮近酒家。',
+      '商女不知亡国恨，隔江犹唱后庭花。'
+    ],
+    translation: '迷蒙的烟雾笼罩着寒冷的江水，朦胧的月光笼罩着沙滩，夜晚我把船停泊在秦淮河畔，靠近酒家。歌女不知道亡国的遗恨，隔着江水仍在唱《玉树后庭花》。',
+    notes: [
+      { term: '笼', meaning: '笼罩，弥漫。' },
+      { term: '秦淮', meaning: '秦淮河，流经今南京，唐代两岸多酒楼歌馆。' },
+      { term: '商女', meaning: '以歌唱为业的歌女。' },
+      { term: '后庭花', meaning: '即《玉树后庭花》，南朝陈后主所作，后被视为亡国之音。' }
+    ],
+    imagery: ['烟', '寒水', '月', '沙', '秦淮', '酒家', '后庭花'],
+    emotion: '对晚唐统治者沉迷享乐、不顾国事的讽刺与忧愤。',
+    appreciation: '前两句两个“笼”字叠用，营造出朦胧凄清的夜色，为后文蓄势。后两句表面责备歌女，实则讽刺沉醉声色的达官贵人。“犹唱”二字意味深长，把历史兴亡与现实忧虑熔于一炉。'
+  },
+  {
+    id: 'jia-sheng', title: '贾生', author: '李商隐', dynasty: '唐',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '宣室求贤访逐臣，贾生才调更无伦。',
+      '可怜夜半虚前席，不问苍生问鬼神。'
+    ],
+    translation: '汉文帝在宣室求访贤才，召见被贬谪的臣子，贾谊的才华风度更是无与伦比。可惜汉文帝半夜虚心地移坐向前，却不询问民生疾苦，只询问鬼神之事。',
+    notes: [
+      { term: '宣室', meaning: '汉代未央宫前殿正室，汉文帝曾在此召见贾谊。' },
+      { term: '逐臣', meaning: '被贬谪的臣子，此处指贾谊。' },
+      { term: '才调', meaning: '才华风度。' },
+      { term: '虚前席', meaning: '古人席地而坐，文帝因专注而移坐向前。虚，徒然。' },
+      { term: '苍生', meaning: '百姓，民生。' }
+    ],
+    imagery: ['宣室', '夜半', '前席', '鬼神'],
+    emotion: '借汉文帝与贾谊的典故，讽刺统治者不关心民生、只迷信鬼神，寄托诗人怀才不遇的感慨。',
+    appreciation: '前两句极写文帝求贤之诚与贾谊才调之高，后两句陡然翻转，以“可怜”“虚”“不问”层层揭示君臣相得的虚妄。全诗采用欲抑先扬手法，借古讽今，寓意深远。'
+  },
+  {
+    id: 'guo-song-yuan', title: '过松源晨炊漆公店', author: '杨万里', dynasty: '宋',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '莫言下岭便无难，赚得行人错喜欢。',
+      '正入万山围子里，一山放出一山拦。'
+    ],
+    translation: '不要说下山就没有困难了，这话骗得行人白白欢喜一场。正当走到群山环抱之中，一座山刚放你过去，另一座山又拦在面前。',
+    notes: [
+      { term: '莫言', meaning: '不要说。' },
+      { term: '赚得', meaning: '骗得。' },
+      { term: '错喜欢', meaning: '白白欢喜一场。' },
+      { term: '围子', meaning: '环绕，包围。' },
+      { term: '放出', meaning: '放行，让行人通过。' }
+    ],
+    imagery: ['下岭', '万山', '拦'],
+    emotion: '借山路之难寄寓人生哲理：困难过后仍有新的困难，不可掉以轻心。',
+    appreciation: '首句以“莫言”否定一种常见误解，次句“赚得”“错喜欢”写出人的心理落差。后两句以“放出”“拦”两个拟人化动词写山，生动俏皮。全诗即景说理，寓庄于谐，是宋诗理趣的代表。'
+  },
+  {
+    id: 'yue-ke', title: '约客', author: '赵师秀', dynasty: '宋',
+    volume: '七下', volumeLabel: '七年级下册', kind: '课外诵读', genre: '七言绝句',
+    lines: [
+      '黄梅时节家家雨，青草池塘处处蛙。',
+      '有约不来过夜半，闲敲棋子落灯花。'
+    ],
+    translation: '黄梅时节家家户户都笼罩在雨声之中，长满青草的池塘里处处传来蛙鸣。约定的客人过了夜半还没有来，我闲来敲着棋子，震落了灯花。',
+    notes: [
+      { term: '黄梅时节', meaning: '长江中下游梅雨季节，多雨。' },
+      { term: '有约不来', meaning: '约好的客人没有来。' },
+      { term: '落灯花', meaning: '灯芯燃烧后结出的花状物因震动而掉落。' }
+    ],
+    imagery: ['黄梅雨', '青草池塘', '蛙鸣', '棋子', '灯花'],
+    emotion: '等待客人不至的孤寂与闲适，以及雨夜独处的淡淡怅惘。',
+    appreciation: '前两句以“家家”“处处”叠词写雨声蛙声的充盈，反衬后两句的孤寂。后两句不写等待的焦灼，只写“闲敲棋子”这一细节，把落寞化为从容，韵味悠长。'
+  }
+];
+
+/* ==== src/poems/grade8a.js ==== */
+// 统编版初中语文古诗词 · 八年级上册（共 18 首）
+
+const GRADE_8A = [
+  {
+    id: 'ye-wang', title: '野望', author: '王绩', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '五言律诗',
+    lines: [
+      '东皋薄暮望，徙倚欲何依。',
+      '树树皆秋色，山山唯落晖。',
+      '牧人驱犊返，猎马带禽归。',
+      '相顾无相识，长歌怀采薇。'
+    ],
+    translation: '傍晚时分我站在东皋远望，徘徊不定，不知归向何处。每一棵树都染上了秋色，每一座山都只留下落日的余晖。牧人驱赶着牛犊返回，猎人带着猎获的禽鸟归来。彼此相望却不相识，我放声长歌，怀念古代采薇而食的伯夷、叔齐。',
+    notes: [
+      { term: '东皋', meaning: '诗人隐居的地方。皋，水边高地。' },
+      { term: '徙倚', meaning: '徘徊，彷徨。' },
+      { term: '薄暮', meaning: '傍晚。' },
+      { term: '犊', meaning: '小牛。' },
+      { term: '采薇', meaning: '用伯夷、叔齐隐居采薇的典故，表示归隐之志。' }
+    ],
+    imagery: ['东皋', '薄暮', '秋色', '落晖', '牧人', '猎马'],
+    emotion: '隐居生活中的孤独彷徨，以及归隐避世、追慕古人的情怀。',
+    appreciation: '首联写彷徨无依的心境，颔联“树树”“山山”叠字写秋景的普遍与单调，颈联写他人归来的温馨，反衬自己的孤寂。尾联用采薇典故点明归隐之志。全诗对仗工整，是现存最早的成熟五言律诗。'
+  },
+  {
+    id: 'huang-he-lou', title: '黄鹤楼', author: '崔颢', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '七言律诗',
+    lines: [
+      '昔人已乘黄鹤去，此地空余黄鹤楼。',
+      '黄鹤一去不复返，白云千载空悠悠。',
+      '晴川历历汉阳树，芳草萋萋鹦鹉洲。',
+      '日暮乡关何处是？烟波江上使人愁。'
+    ],
+    translation: '过去的仙人已经乘着黄鹤飞去，这里只留下一座空荡荡的黄鹤楼。黄鹤一去再也没有回来，千百年来只有白云在天空中悠悠飘荡。阳光下的江面清晰可见汉阳的树木，芳草茂盛地长满鹦鹉洲。天色已晚，我的故乡在哪里？江上烟波浩渺，令人愁绪满怀。',
+    notes: [
+      { term: '昔人', meaning: '传说中乘黄鹤成仙而去的仙人。' },
+      { term: '悠悠', meaning: '飘荡的样子。' },
+      { term: '晴川', meaning: '晴朗的江面。' },
+      { term: '历历', meaning: '清晰分明的样子。' },
+      { term: '乡关', meaning: '故乡。' }
+    ],
+    imagery: ['黄鹤楼', '黄鹤', '白云', '晴川', '汉阳树', '芳草', '鹦鹉洲', '烟波'],
+    emotion: '登楼吊古的苍茫感，以及日暮时分思乡不得归的愁绪。',
+    appreciation: '前两联连用三个“黄鹤”，不避重复而气韵流走，写出仙去楼空、岁月无穷的怅惘。颈联写眼前明丽之景，尾联陡然转入乡愁，以“烟波”收束，景阔而情深。李白曾叹“眼前有景道不得，崔颢题诗在上头”。'
+  },
+  {
+    id: 'shi-zhi-sai-shang', title: '使至塞上', author: '王维', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '五言律诗',
+    lines: [
+      '单车欲问边，属国过居延。',
+      '征蓬出汉塞，归雁入胡天。',
+      '大漠孤烟直，长河落日圆。',
+      '萧关逢候骑，都护在燕然。'
+    ],
+    translation: '轻车简从前往边塞慰问，途经居延这一属国。像随风飘飞的蓬草一样出了汉家边塞，又像北归的大雁飞入胡人的天空。浩瀚沙漠上一缕孤烟笔直上升，奔流的黄河尽头落日浑圆。在萧关遇到侦察骑兵，得知统帅还在前线燕然山。',
+    notes: [
+      { term: '单车', meaning: '轻车简从。' },
+      { term: '问边', meaning: '慰问边关将士。' },
+      { term: '征蓬', meaning: '随风飘飞的蓬草，诗人自比。' },
+      { term: '候骑', meaning: '担任侦察、通信任务的骑兵。' },
+      { term: '都护', meaning: '边塞最高统帅。' }
+    ],
+    imagery: ['单车', '征蓬', '归雁', '大漠', '孤烟', '长河', '落日'],
+    emotion: '出使边塞的孤寂飘零感，以及被排挤出朝廷的抑郁，同时含雄浑壮阔的气象。',
+    appreciation: '颔联以“征蓬”“归雁”自比，暗写被排挤出朝的失意。颈联“大漠孤烟直，长河落日圆”以极简笔墨勾勒塞外奇景，“直”“圆”两字炼到极致，构图奇特而境界雄浑，被王国维誉为“千古壮观”。'
+  },
+  {
+    id: 'du-jing-men-song-bie', title: '渡荆门送别', author: '李白', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '五言律诗',
+    lines: [
+      '渡远荆门外，来从楚国游。',
+      '山随平野尽，江入大荒流。',
+      '月下飞天镜，云生结海楼。',
+      '仍怜故乡水，万里送行舟。'
+    ],
+    translation: '乘船远行经过荆门之外，来到古代楚地游历。群山随着广阔平原的出现而渐渐消失，长江奔入无边无际的原野。月亮在水中的倒影像飞下的天镜，云气升腾结成海市蜃楼。仍然怜爱这来自故乡的江水，它不远万里一路护送我的行舟。',
+    notes: [
+      { term: '荆门', meaning: '荆门山，在今湖北宜都西北，为楚地门户。' },
+      { term: '大荒', meaning: '广阔无边的原野。' },
+      { term: '飞天镜', meaning: '月亮在江水中的倒影。' },
+      { term: '海楼', meaning: '海市蜃楼。' },
+      { term: '怜', meaning: '爱，眷恋。' }
+    ],
+    imagery: ['荆门', '山', '平野', '江', '大荒', '飞天镜', '海楼', '行舟'],
+    emotion: '青年李白出蜀远游的喜悦与开阔胸襟，以及对故乡的眷恋。',
+    appreciation: '颔联“山随平野尽，江入大荒流”以动态视角写舟行所见，一个“随”字、一个“入”字把静止的山与流动的江写得气势磅礴。尾联不说自己思乡，而说故乡水多情送行，构思新颖，情意绵长。'
+  },
+  {
+    id: 'qian-tang-hu-chun-xing', title: '钱塘湖春行', author: '白居易', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '七言律诗',
+    lines: [
+      '孤山寺北贾亭西，水面初平云脚低。',
+      '几处早莺争暖树，谁家新燕啄春泥。',
+      '乱花渐欲迷人眼，浅草才能没马蹄。',
+      '最爱湖东行不足，绿杨阴里白沙堤。'
+    ],
+    translation: '在孤山寺的北面、贾公亭的西面，湖水刚刚涨平，云层低垂贴近水面。几处早来的黄莺争着飞上向阳的枝头，不知谁家新来的燕子正在啄泥筑巢。繁乱的花朵渐渐要迷住人的眼睛，浅浅的青草刚刚能够遮没马蹄。最喜爱湖东的景色，总觉得游赏不够，绿杨成荫的地方就是那条白沙堤。',
+    notes: [
+      { term: '孤山', meaning: '杭州西湖中的孤山。' },
+      { term: '贾亭', meaning: '贾公亭，唐代贾全任杭州刺史时所建。' },
+      { term: '云脚低', meaning: '云层低垂，贴近水面。' },
+      { term: '暖树', meaning: '向阳的树木。' },
+      { term: '没马蹄', meaning: '遮没马蹄。没，淹没。' }
+    ],
+    imagery: ['孤山寺', '贾亭', '水面', '云脚', '早莺', '暖树', '新燕', '春泥', '乱花', '浅草', '绿杨', '白沙堤'],
+    emotion: '对西湖早春景色的由衷喜爱与留恋。',
+    appreciation: '全诗紧扣“早春”二字：“初平”写水初涨，“早莺”“新燕”写禽鸟初至，“渐欲”“才能”写花草初生。颔联“争”“啄”两个动词精妙传神，写出禽鸟的生机。尾联“行不足”直抒留恋，余韵悠长。'
+  },
+  {
+    id: 'ting-zhong-you-qi-shu', title: '庭中有奇树', author: '《古诗十九首》', dynasty: '东汉',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '五言古诗',
+    lines: [
+      '庭中有奇树，绿叶发华滋。',
+      '攀条折其荣，将以遗所思。',
+      '馨香盈怀袖，路远莫致之。',
+      '此物何足贵？但感别经时。'
+    ],
+    translation: '庭院里有一棵奇特的树，绿叶间繁花盛开。我攀折枝条摘下它的花朵，准备送给思念的人。花香充满我的衣袖，可是路途遥远无法送达。这花有什么值得珍贵的呢？只是感念分别的时间太久了。',
+    notes: [
+      { term: '奇树', meaning: '品种珍贵的树。' },
+      { term: '发华滋', meaning: '花开得繁盛。华，同“花”；滋，繁盛。' },
+      { term: '荣', meaning: '花。' },
+      { term: '遗', meaning: '赠送。读 wèi。' },
+      { term: '致之', meaning: '把它送到。' }
+    ],
+    imagery: ['奇树', '绿叶', '繁花', '馨香', '怀袖'],
+    emotion: '对远方爱人的深切思念，以及思念无法传达的无奈。',
+    appreciation: '前四句写折花欲赠，情感热烈；后四句写路远难达，情感转入怅惘。末两句以“何足贵”的反问自我宽解，却更显出思念之深。全诗以花为线索，由喜转悲，含蓄蕴藉。'
+  },
+  {
+    id: 'gui-sui-shou', title: '龟虽寿', author: '曹操', dynasty: '东汉末',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '乐府诗',
+    lines: [
+      '神龟虽寿，犹有尽时；',
+      '腾蛇乘雾，终为土灰。',
+      '老骥伏枥，志在千里；',
+      '烈士暮年，壮心不已。',
+      '盈缩之期，不但在天。',
+      '养怡之福，可得永年。',
+      '幸甚至哉，歌以咏志。'
+    ],
+    translation: '神龟虽然长寿，仍然有寿命终结的时候；腾蛇虽然能乘雾飞行，最终也要化为尘土。老千里马虽然伏在马槽旁，志向仍在驰骋千里；重义轻生的志士到了晚年，豪壮的雄心依然不衰。人的寿命长短，不只是由上天决定；保养身心的福气，可以使人延年益寿。庆幸得很啊，就用歌声来抒发心志。',
+    notes: [
+      { term: '神龟', meaning: '古代传说中长寿的灵龟。' },
+      { term: '腾蛇', meaning: '古代传说中能乘雾飞行的神蛇。' },
+      { term: '骥', meaning: '千里马。' },
+      { term: '枥', meaning: '马槽。' },
+      { term: '烈士', meaning: '重义轻生、有远大志向的人。' },
+      { term: '盈缩', meaning: '寿命的长短。' }
+    ],
+    imagery: ['神龟', '腾蛇', '老骥', '马槽', '烈士'],
+    emotion: '虽年岁渐老仍矢志不渝的豪情，以及不信天命、力求有为的进取精神。',
+    appreciation: '前四句以神龟、腾蛇起兴，说明万物皆有终期；中四句以“老骥伏枥”自比，慷慨激昂，成为千古名句。后四句转入理性思考，认为寿命不全由天定。全诗由悲转壮，格调刚健。'
+  },
+  {
+    id: 'zeng-cong-di', title: '赠从弟·其二', author: '刘桢', dynasty: '东汉末',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '五言古诗',
+    lines: [
+      '亭亭山上松，瑟瑟谷中风。',
+      '风声一何盛，松枝一何劲！',
+      '冰霜正惨凄，终岁常端正。',
+      '岂不罹凝寒，松柏有本性。'
+    ],
+    translation: '高耸挺拔的山上松树，瑟瑟作响的谷中狂风。风声是多么猛烈，松枝是多么强劲！冰霜正是惨烈凄寒的时候，松树却终年保持挺拔端正。难道松树不遭受严寒的侵袭吗？只因松柏有它坚贞的本性。',
+    notes: [
+      { term: '亭亭', meaning: '挺拔的样子。' },
+      { term: '瑟瑟', meaning: '形容风声。' },
+      { term: '一何', meaning: '多么。' },
+      { term: '罹', meaning: '遭受。' },
+      { term: '凝寒', meaning: '严寒。' }
+    ],
+    imagery: ['山上松', '谷中风', '冰霜'],
+    emotion: '借松柏坚贞不屈的品格，勉励从弟坚守节操、不畏艰难。',
+    appreciation: '全诗四组对比：松之挺拔与风之猛烈、环境之惨凄与松之端正、遭受凝寒与保持本性。“一何”反复咏叹，情感层层推进。末句点明“本性”，既是写松，也是写人，勉励之意尽在其中。'
+  },
+  {
+    id: 'liang-fu-xing', title: '梁甫行', author: '曹植', dynasty: '三国',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '乐府诗',
+    lines: [
+      '八方各异气，千里殊风雨。',
+      '剧哉边海民，寄身于草野。',
+      '妻子象禽兽，行止依林阻。',
+      '柴门何萧条，狐兔翔我宇。'
+    ],
+    translation: '天下八方的气候各不相同，千里之内的风雨也千差万别。边海地区的人民生活多么艰苦，他们寄身在荒草丛野之中。妻子儿女像禽兽一样生活，行止都依傍着山林险阻。柴门是多么冷落萧条，狐兔在我的屋檐下自由出入。',
+    notes: [
+      { term: '异气', meaning: '气候不同。' },
+      { term: '殊', meaning: '不同。' },
+      { term: '剧', meaning: '艰苦，剧烈。' },
+      { term: '草野', meaning: '荒野。' },
+      { term: '林阻', meaning: '山林险阻。' },
+      { term: '翔我宇', meaning: '在我屋檐下飞窜。宇，屋檐。' }
+    ],
+    imagery: ['八方', '风雨', '边海', '草野', '柴门', '狐兔'],
+    emotion: '对边海贫苦人民深重苦难的同情，以及对民生疾苦的关注。',
+    appreciation: '前两句从大处落笔，写各地气候风物之异；后六句聚焦边海之民，以“象禽兽”“依林阻”“狐兔翔我宇”等触目惊心的描写，写出生存环境的恶劣。全诗不事雕饰而感情沉痛，体现了建安诗人关注现实的精神。'
+  },
+  {
+    id: 'yin-jiu', title: '饮酒·其五', author: '陶渊明', dynasty: '东晋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '五言古诗',
+    lines: [
+      '结庐在人境，而无车马喧。',
+      '问君何能尔？心远地自偏。',
+      '采菊东篱下，悠然见南山。',
+      '山气日夕佳，飞鸟相与还。',
+      '此中有真意，欲辨已忘言。'
+    ],
+    translation: '在人世间建造房舍，却听不到车马的喧嚣。问我为什么能够这样？只要内心超脱世俗，所处之地自然就偏僻。在东篱下采摘菊花，不经意间望见了南山。傍晚的山岚格外美丽，飞鸟结伴归巢。这其中蕴含着人生的真意，想要辨别说明，却已经忘记用什么语言来表达。',
+    notes: [
+      { term: '结庐', meaning: '建造房舍。' },
+      { term: '人境', meaning: '人聚居的地方。' },
+      { term: '尔', meaning: '如此，这样。' },
+      { term: '悠然', meaning: '闲适自得的样子。' },
+      { term: '相与还', meaning: '结伴归巢。' }
+    ],
+    imagery: ['车马', '东篱', '菊花', '南山', '山气', '飞鸟'],
+    emotion: '超脱世俗、归隐田园的闲适自得，以及对人生真意的体悟。',
+    appreciation: '前四句以问答方式揭示“心远地自偏”的哲理，说明只要内心超脱，身处闹市也如同隐居。“采菊东篱下，悠然见南山”以一个“见”字写出无意间的自然相遇，景与情浑然天成。末句“欲辨已忘言”留下无限余味。'
+  },
+  {
+    id: 'chun-wang', title: '春望', author: '杜甫', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '五言律诗',
+    lines: [
+      '国破山河在，城春草木深。',
+      '感时花溅泪，恨别鸟惊心。',
+      '烽火连三月，家书抵万金。',
+      '白头搔更短，浑欲不胜簪。'
+    ],
+    translation: '国都已经沦陷，只有山河依然存在；春天来到长安城，荒草树木长得茂深。感伤时局，看到花开反而溅落眼泪；痛恨离别，听到鸟鸣反而惊动愁心。战火持续了数月，一封家书抵得上万两黄金。愁绪使白发越搔越短，简直连簪子都插不住了。',
+    notes: [
+      { term: '国破', meaning: '指安史之乱中长安被攻陷。' },
+      { term: '感时', meaning: '感伤时局。' },
+      { term: '烽火', meaning: '古代边防报警的烟火，此处指战火。' },
+      { term: '抵', meaning: '值，相当。' },
+      { term: '浑欲', meaning: '简直要。' }
+    ],
+    imagery: ['山河', '草木', '花', '鸟', '烽火', '家书', '白头', '簪'],
+    emotion: '安史之乱中对国家残破的悲痛，以及与家人失散的深切思念。',
+    appreciation: '首联以“国破”与“山河在”、“城春”与“草木深”的对照，写出物是人非的荒凉。颔联“花溅泪”“鸟惊心”以乐景写哀情，移情于物。颈联“家书抵万金”写出乱世中亲情的分量。尾联以搔首白头的细节收束，沉痛至极。'
+  },
+  {
+    id: 'yan-men-tai-shou-xing', title: '雁门太守行', author: '李贺', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '乐府诗',
+    lines: [
+      '黑云压城城欲摧，甲光向日金鳞开。',
+      '角声满天秋色里，塞上燕脂凝夜紫。',
+      '半卷红旗临易水，霜重鼓寒声不起。',
+      '报君黄金台上意，提携玉龙为君死。'
+    ],
+    translation: '敌军像乌云一样压向城头，城墙仿佛将要被摧毁；守军的铠甲在日光下闪耀，像金色鱼鳞一样展开。号角声响彻秋日的天空，边塞上的血迹在夜色中凝结成紫色。红旗半卷着逼近易水，寒霜浓重，战鼓声低沉得响不起来。为报答君主在黄金台上的知遇之恩，我愿手提宝剑为国君战死。',
+    notes: [
+      { term: '摧', meaning: '摧毁，毁坏。' },
+      { term: '金鳞', meaning: '形容铠甲在日光下闪耀如金色鱼鳞。' },
+      { term: '燕脂', meaning: '即胭脂，此处形容战场血迹。' },
+      { term: '易水', meaning: '河名，在今河北易县，荆轲刺秦王时曾在此诀别。' },
+      { term: '黄金台', meaning: '战国燕昭王为招揽贤才所建，此处用典表示君主礼遇。' },
+      { term: '玉龙', meaning: '宝剑的代称。' }
+    ],
+    imagery: ['黑云', '城', '甲光', '金鳞', '角声', '秋色', '燕脂', '夜紫', '红旗', '易水', '霜', '鼓', '黄金台', '玉龙'],
+    emotion: '守边将士誓死报国的英勇豪情，以及对浴血奋战的悲壮礼赞。',
+    appreciation: '全诗色彩浓烈：黑云、金鳞、燕脂、夜紫、红旗，斑斓绚丽而气氛肃杀。“黑云压城城欲摧”以夸张手法写敌军压境之危急。尾联用黄金台典故，把将士舍身报国的信念推向高潮。全诗风格奇崛瑰丽，是李贺的代表作。'
+  },
+  {
+    id: 'chi-bi', title: '赤壁', author: '杜牧', dynasty: '唐',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '七言绝句',
+    lines: [
+      '折戟沉沙铁未销，自将磨洗认前朝。',
+      '东风不与周郎便，铜雀春深锁二乔。'
+    ],
+    translation: '一支折断的铁戟沉埋沙中还没有完全锈蚀，我拿来磨洗干净，辨认出是三国赤壁之战的遗物。假如当年东风不给周瑜方便，恐怕大乔、小乔就会被锁在铜雀台上了。',
+    notes: [
+      { term: '折戟', meaning: '折断的兵器。戟，古代一种长柄兵器。' },
+      { term: '销', meaning: '锈蚀，销蚀。' },
+      { term: '认前朝', meaning: '辨认出是前朝的遗物。' },
+      { term: '周郎', meaning: '周瑜，赤壁之战中孙刘联军的指挥者。' },
+      { term: '铜雀', meaning: '铜雀台，曹操所建。' },
+      { term: '二乔', meaning: '东吴美女大乔、小乔，分别为孙策、周瑜之妻。' }
+    ],
+    imagery: ['折戟', '沉沙', '东风', '铜雀台', '二乔'],
+    emotion: '借赤壁之战的历史兴亡，寄托对时局的忧虑与人才机遇的思考。',
+    appreciation: '前两句由一件沉埋的折戟引出历史，后两句以假设语气作结：若东风不与周瑜方便，历史将完全改写。全诗以小见大，用“二乔”的命运暗示东吴国运，构思精巧，寓意深远，是咏史诗的典范。'
+  },
+  {
+    id: 'yu-jia-ao-li-qing-zhao', title: '渔家傲·天接云涛连晓雾', author: '李清照', dynasty: '宋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课内', genre: '词',
+    lines: [
+      '天接云涛连晓雾，星河欲转千帆舞。',
+      '仿佛梦魂归帝所，闻天语，殷勤问我归何处。',
+      '我报路长嗟日暮，学诗谩有惊人句。',
+      '九万里风鹏正举。风休住，蓬舟吹取三山去！'
+    ],
+    translation: '水天相接，云涛与晨雾相连，银河欲转，千帆在风浪中飞舞。梦魂仿佛回到天帝的居所，听见天帝温和地问我要归向何处。我回报说路途漫长，叹息日暮时光不多；纵然学诗有惊人之句，也毫无用处。九万里高空上，大鹏正乘风展翅。风啊，请不要停，把我这一叶小舟吹到海上三山去吧！',
+    notes: [
+      { term: '星河', meaning: '银河。' },
+      { term: '帝所', meaning: '天帝居住的地方。' },
+      { term: '殷勤', meaning: '情意恳切。' },
+      { term: '谩', meaning: '徒然，空有。' },
+      { term: '蓬舟', meaning: '像蓬草一样轻快的小舟。' },
+      { term: '三山', meaning: '传说中的海上仙山：蓬莱、方丈、瀛洲。' }
+    ],
+    imagery: ['云涛', '晓雾', '星河', '千帆', '帝所', '大鹏', '蓬舟', '三山'],
+    emotion: '晚年孤苦中对自由与理想境界的向往，以及不屈于现实命运的豪迈气概。',
+    appreciation: '全词以梦境写现实，开篇“天接云涛连晓雾”气象壮阔。词人借《庄子·逍遥游》大鹏意象，抒发乘风高飞、摆脱现实羁绊的愿望。末句“风休住”连用短句，情感奔涌，一改婉约词风而见豪放。'
+  },
+  {
+    id: 'huan-xi-sha-yan-shu', title: '浣溪沙·一曲新词酒一杯', author: '晏殊', dynasty: '宋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '一曲新词酒一杯，去年天气旧亭台。',
+      '夕阳西下几时回？',
+      '无可奈何花落去，',
+      '似曾相识燕归来。',
+      '小园香径独徘徊。'
+    ],
+    translation: '听一支新词，饮一杯美酒，还是去年这样的天气、这样旧日的亭台。夕阳向西沉落，什么时候才能再回来？无可奈何啊，花儿终归要凋落；似曾相识的燕子，又飞回来了。我独自在小园铺满落花的小径上徘徊。',
+    notes: [
+      { term: '一曲新词', meaning: '一支新写的曲子词。' },
+      { term: '旧亭台', meaning: '旧日的亭台，暗示物是人非。' },
+      { term: '香径', meaning: '落满花瓣的小路。' },
+      { term: '徘徊', meaning: '来回走动，形容思绪不定。' }
+    ],
+    imagery: ['新词', '酒', '旧亭台', '夕阳', '落花', '燕', '香径'],
+    emotion: '对时光流逝的怅惘，以及对美好事物消逝的无可奈何。',
+    appreciation: '“无可奈何花落去，似曾相识燕归来”对仗工整而意境天然：花落是逝去的无奈，燕归是重来的慰藉，一去一来之间写出时光流转的哲思。全词在伤春中含蓄着对生活的热爱，哀而不伤。'
+  },
+  {
+    id: 'cai-sang-zi-ou-yang-xiu', title: '采桑子·轻舟短棹西湖好', author: '欧阳修', dynasty: '宋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '轻舟短棹西湖好，绿水逶迤。',
+      '芳草长堤，隐隐笙歌处处随。',
+      '无风水面琉璃滑，不觉船移。',
+      '微动涟漪，惊起沙禽掠岸飞。'
+    ],
+    translation: '划着短桨乘轻舟游赏西湖，真好；碧绿的湖水曲折绵延。长长的堤岸上芳草萋萋，隐约传来的笙歌声一路相随。无风的水面光滑如琉璃，不知不觉间小船已经移动。微微泛起的涟漪，惊起水边的沙禽，掠过湖岸飞去。',
+    notes: [
+      { term: '短棹', meaning: '短桨，代指小船。棹，船桨。' },
+      { term: '逶迤', meaning: '曲折绵延的样子。' },
+      { term: '笙歌', meaning: '吹笙唱歌的乐声。' },
+      { term: '琉璃', meaning: '一种光滑透明的釉质物，此处形容水面。' },
+      { term: '沙禽', meaning: '水边的鸟类。' }
+    ],
+    imagery: ['轻舟', '短棹', '西湖', '绿水', '芳草', '长堤', '笙歌', '琉璃水面', '涟漪', '沙禽'],
+    emotion: '对颍州西湖春景的欣赏，以及泛舟游赏的闲适愉悦。',
+    appreciation: '上片写远景，绿水、芳草、笙歌构成有声有色的画面。下片写近景，“无风水面琉璃滑”以琉璃喻水，贴切传神。“不觉船移”写出水面平静之极，末句惊起沙禽，以动衬静，饶有趣味。'
+  },
+  {
+    id: 'xiang-jian-huan-zhu-dun-ru', title: '相见欢·金陵城上西楼', author: '朱敦儒', dynasty: '宋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '金陵城上西楼，倚清秋。',
+      '万里夕阳垂地大江流。',
+      '中原乱，簪缨散，几时收？',
+      '试倩悲风吹泪过扬州。'
+    ],
+    translation: '登上金陵城的西楼，倚栏远望这清冷的秋色。万里夕阳低垂地面，大江滚滚东流。中原地区战乱不止，达官贵人流离失所，什么时候才能收复失地？试着请那悲凉的秋风，把我的眼泪吹过扬州去吧。',
+    notes: [
+      { term: '金陵', meaning: '今江苏南京。' },
+      { term: '倚清秋', meaning: '倚栏远望秋景。' },
+      { term: '簪缨', meaning: '古代官员的帽饰，代指贵族、士大夫。' },
+      { term: '收', meaning: '收复失地。' },
+      { term: '倩', meaning: '请，托。读 qìng。' }
+    ],
+    imagery: ['金陵城', '西楼', '清秋', '夕阳', '大江', '悲风', '眼泪'],
+    emotion: '国破家亡的悲愤，对收复中原的渴望，以及无力回天的凄怆。',
+    appreciation: '上片写登楼所见的壮阔秋景，下片直抒家国之痛。“中原乱，簪缨散，几时收”以三个短句层层追问，情感急切。末句请悲风带泪过扬州，把无形之泪化为有形之物，构思奇特而沉痛至极。'
+  },
+  {
+    id: 'ru-meng-ling-li-qing-zhao', title: '如梦令·常记溪亭日暮', author: '李清照', dynasty: '宋',
+    volume: '八上', volumeLabel: '八年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '常记溪亭日暮，沉醉不知归路。',
+      '兴尽晚回舟，误入藕花深处。',
+      '争渡，争渡，',
+      '惊起一滩鸥鹭。'
+    ],
+    translation: '常常记起那次在溪边亭中游玩到日暮时分，陶醉其中不知归路。游兴尽后傍晚乘舟返回，误闯入荷花丛的深处。争着划船啊，争着划船，惊起了一滩栖息的鸥鹭。',
+    notes: [
+      { term: '常记', meaning: '常常记起。' },
+      { term: '溪亭', meaning: '溪边的亭子。' },
+      { term: '藕花', meaning: '荷花。' },
+      { term: '争渡', meaning: '抢着把船划出去。' },
+      { term: '鸥鹭', meaning: '水鸟。鸥，白鸥；鹭，鹭鸶。' }
+    ],
+    imagery: ['溪亭', '日暮', '藕花', '鸥鹭'],
+    emotion: '少女时期游赏的欢快，以及对往昔美好时光的追忆。',
+    appreciation: '“常记”二字点明是回忆。“沉醉不知归路”“误入藕花深处”写出一时忘情的天真。结尾“争渡，争渡”叠用，节奏急促，把慌乱与欢快写得活灵活现，惊起的鸥鹭更添生机。全词清新明快，富有生活情趣。'
+  }
+];
+
+/* ==== src/poems/grade8b.js ==== */
+// 统编版初中语文古诗词 · 八年级下册（共 13 首）
+// 《蒹葭》为本作品深读闭环的示例篇目，与 data.js 中的 POEM 内容保持一致。
+
+const GRADE_8B = [
+  {
+    id: 'guan-ju', title: '关雎', author: '《诗经·周南》', dynasty: '先秦',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课内', genre: '四言古诗',
+    lines: [
+      '关关雎鸠，在河之洲。窈窕淑女，君子好逑。',
+      '参差荇菜，左右流之。窈窕淑女，寤寐求之；',
+      '求之不得，寤寐思服。悠哉悠哉，辗转反侧。',
+      '参差荇菜，左右采之。窈窕淑女，琴瑟友之。',
+      '参差荇菜，左右芼之。窈窕淑女，钟鼓乐之。'
+    ],
+    translation: '关关和鸣的雎鸠，栖息在河中水洲。文静美好的姑娘，正是君子的好配偶。参差不齐的荇菜，从左边到右边捞取。文静美好的姑娘，我日日夜夜都在追求。追求却得不到，日日夜夜思念不已。思念绵绵不尽，翻来覆去难以入睡。参差不齐的荇菜，从左边到右边采摘。文静美好的姑娘，我弹琴鼓瑟与她相亲。参差不齐的荇菜，从左边到右边择取。文静美好的姑娘，我敲钟击鼓让她欢喜。',
+    notes: [
+      { term: '关关', meaning: '雎鸠鸟相互应和的叫声。' },
+      { term: '雎鸠', meaning: '一种水鸟，传说雌雄情意专一。' },
+      { term: '好逑', meaning: '好配偶。逑，配偶。' },
+      { term: '荇菜', meaning: '一种水生植物，可食用。' },
+      { term: '寤寐', meaning: '醒着和睡着，指日日夜夜。' },
+      { term: '芼', meaning: '挑选，择取。读 mào。' }
+    ],
+    imagery: ['雎鸠', '河洲', '荇菜', '琴瑟', '钟鼓'],
+    emotion: '对淑女的爱慕与追求，以及求之不得的思念之苦，终归于琴瑟钟鼓的欢庆。',
+    appreciation: '全诗以“兴”开篇，借雎鸠和鸣引出淑女好逑。中间写追求不得的“寤寐思服”“辗转反侧”，把相思之苦写得具体可感。后两章以“琴瑟友之”“钟鼓乐之”写婚配的欢庆。孔子评价“乐而不淫，哀而不伤”，是《诗经》爱情诗的典范。'
+  },
+  {
+    id: 'jian-jia', title: '蒹葭', author: '《诗经·秦风》', dynasty: '先秦',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课内', genre: '四言古诗',
+    lines: [
+      '蒹葭苍苍，白露为霜。所谓伊人，在水一方。',
+      '溯洄从之，道阻且长。溯游从之，宛在水中央。',
+      '蒹葭萋萋，白露未晞。所谓伊人，在水之湄。',
+      '溯洄从之，道阻且跻。溯游从之，宛在水中坻。',
+      '蒹葭采采，白露未已。所谓伊人，在水之涘。',
+      '溯洄从之，道阻且右。溯游从之，宛在水中沚。'
+    ],
+    translation: '芦苇茂盛青苍，白露凝结成霜。我所思念的人，就在水的另一方。逆流而上追寻她，道路险阻又漫长；顺流而下追寻她，她仿佛就在水中央。芦苇茂密繁盛，白露还没有晒干。我所思念的人，就在水边。逆流而上追寻她，道路险阻要攀登；顺流而下追寻她，她仿佛就在水中高地上。芦苇繁茂苍翠，白露还没有收尽。我所思念的人，就在水边尽头。逆流而上追寻她，道路险阻又曲折；顺流而下追寻她，她仿佛就在水中沙洲上。',
+    notes: [
+      { term: '蒹葭', meaning: '芦苇。' },
+      { term: '苍苍', meaning: '茂盛而青苍的样子。' },
+      { term: '晞', meaning: '晒干。读 xī。' },
+      { term: '溯洄', meaning: '逆流而上。' },
+      { term: '溯游', meaning: '顺流而下。' },
+      { term: '湄', meaning: '水边。读 méi。' },
+      { term: '跻', meaning: '升高，攀登。读 jī。' },
+      { term: '坻', meaning: '水中的高地。读 chí。' },
+      { term: '涘', meaning: '水边。读 sì。' },
+      { term: '沚', meaning: '水中的沙洲。读 zhǐ。' },
+      { term: '宛', meaning: '仿佛，好像。' }
+    ],
+    imagery: ['蒹葭', '白露', '秋水', '伊人'],
+    emotion: '对所爱之人的执着追寻，以及可望而不可即的惆怅与怅惘。',
+    appreciation: '三章重章叠句，只替换少数词语：“苍苍—萋萋—采采”写芦苇之盛，“为霜—未晞—未已”写时间推移，“一方—湄—涘”与“中央—坻—沚”写空间变化。重复的句式让追寻回环往复，换字又推进时间与空间，使情感层层加深。“宛在”二字营造出若即若离的朦胧意境，是本作品深读闭环的示例篇目。'
+  },
+  {
+    id: 'shi-wei', title: '式微', author: '《诗经·邶风》', dynasty: '先秦',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '四言古诗',
+    lines: [
+      '式微式微，胡不归？',
+      '微君之故，胡为乎中露？',
+      '式微式微，胡不归？',
+      '微君之躬，胡为乎泥中？'
+    ],
+    translation: '天色已经昏暗，为什么还不回家？不是为了君主的事情，为什么要在露水中受苦？天色已经昏暗，为什么还不回家？不是为了君主本人，为什么要在泥泞中劳作？',
+    notes: [
+      { term: '式微', meaning: '天色将暮。式，语助词；微，昏黑。' },
+      { term: '胡', meaning: '为什么。' },
+      { term: '微君之故', meaning: '若不是因为君主的缘故。微，非，不是。' },
+      { term: '中露', meaning: '在露水中。' },
+      { term: '躬', meaning: '身体，指君主本人。' }
+    ],
+    imagery: ['昏暗', '露水', '泥泞'],
+    emotion: '劳役者对统治者的怨愤，以及久役不归的悲苦。',
+    appreciation: '全诗两章重章叠句，只换“故”与“躬”、“中露”与“泥中”几字，由露水写到泥泞，层层加深劳役之苦。“胡不归”的反复追问，把劳役者的怨恨与无奈写得直白有力。诗中既有对统治者的控诉，也有对归家的渴望。'
+  },
+  {
+    id: 'zi-jin', title: '子衿', author: '《诗经·郑风》', dynasty: '先秦',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '四言古诗',
+    lines: [
+      '青青子衿，悠悠我心。',
+      '纵我不往，子宁不嗣音？',
+      '青青子佩，悠悠我思。',
+      '纵我不往，子宁不来？',
+      '挑兮达兮，在城阙兮。',
+      '一日不见，如三月兮！'
+    ],
+    translation: '你青色的衣领，令我思念绵绵。即使我不去找你，你难道不能继续给我音信吗？你青色的佩玉，令我思念不已。即使我不去找你，你难道不能自己来吗？我在城楼上来回踱步，独自张望。一天不见你，就像隔了三个月啊！',
+    notes: [
+      { term: '子衿', meaning: '你的衣领。子，你；衿，衣领。' },
+      { term: '悠悠', meaning: '思念绵长不断的样子。' },
+      { term: '嗣音', meaning: '继续传音讯。嗣，继续。' },
+      { term: '挑兮达兮', meaning: '来回走动的样子。' },
+      { term: '城阙', meaning: '城门两边的楼台。' }
+    ],
+    imagery: ['青青衣领', '佩玉', '城阙'],
+    emotion: '对恋人的深切思念，以及等待中的焦灼与嗔怨。',
+    appreciation: '全诗以“青青子衿”“青青子佩”起兴，从衣领、佩玉这些贴身之物写起，见物思人。“纵我不往，子宁不嗣音”以反问语气写出女子的嗔怪，情态毕现。末句“一日不见，如三月兮”夸张而不失真切，成为表达思念的经典名句。'
+  },
+  {
+    id: 'song-du-shao-fu', title: '送杜少府之任蜀州', author: '王勃', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '城阙辅三秦，风烟望五津。',
+      '与君离别意，同是宦游人。',
+      '海内存知己，天涯若比邻。',
+      '无为在歧路，儿女共沾巾。'
+    ],
+    translation: '三秦大地护卫着长安城阙，透过风烟遥望你要去的蜀地五津。我与你分别时心情相同，因为我们都是在外做官的人。只要四海之内有知心朋友，即使远隔天涯也像近在比邻。不要在岔路口上，像青年男女那样泪湿佩巾。',
+    notes: [
+      { term: '城阙', meaning: '指长安城。' },
+      { term: '三秦', meaning: '指长安周围的关中地区。' },
+      { term: '五津', meaning: '蜀地岷江的五个渡口，代指蜀州。' },
+      { term: '宦游', meaning: '在外做官。' },
+      { term: '比邻', meaning: '近邻。比，靠近。' }
+    ],
+    imagery: ['城阙', '三秦', '风烟', '五津', '海内', '天涯'],
+    emotion: '送别友人时的豁达乐观，以及超越空间阻隔的真挚友情。',
+    appreciation: '首联以“辅”“望”两个动词把长安与蜀地连成一片，气象开阔。颔联以“同是宦游人”宽慰对方。颈联“海内存知己，天涯若比邻”化用曹植诗意而更进一层，一扫送别诗的凄婉，成为千古传诵的乐观主义名句。'
+  },
+  {
+    id: 'wang-dong-ting-hu', title: '望洞庭湖赠张丞相', author: '孟浩然', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '八月湖水平，涵虚混太清。',
+      '气蒸云梦泽，波撼岳阳城。',
+      '欲济无舟楫，端居耻圣明。',
+      '坐观垂钓者，徒有羡鱼情。'
+    ],
+    translation: '八月里洞庭湖水涨满，水面与岸齐平；湖水涵容天空，水天浑然一色。水气蒸腾，笼罩云梦泽；波涛汹涌，摇撼岳阳城。想要渡湖却苦于没有船桨，闲居在家又愧对圣明的时代。坐着观看别人垂钓，白白怀有羡慕鱼儿的心情。',
+    notes: [
+      { term: '涵虚', meaning: '湖水涵容天空的倒影。' },
+      { term: '太清', meaning: '天空。' },
+      { term: '云梦泽', meaning: '古代大泽名，在洞庭湖一带。' },
+      { term: '济', meaning: '渡水。' },
+      { term: '端居', meaning: '闲居。' },
+      { term: '羡鱼情', meaning: '用《庄子》“临渊羡鱼”典故，暗示希望得到引荐。' }
+    ],
+    imagery: ['洞庭湖', '涵虚', '太清', '云梦泽', '岳阳城', '波涛', '舟楫', '垂钓'],
+    emotion: '对洞庭湖壮阔景象的赞叹，以及渴望入仕却无人引荐的苦闷。',
+    appreciation: '前两联写景，“气蒸云梦泽，波撼岳阳城”以“蒸”“撼”两个动词写湖水的阔大与气势，与杜甫“乾坤日夜浮”并称。颈联由景转入人事，以“欲济无舟楫”设喻。尾联用典暗示求荐之意，含蓄得体，是干谒诗的佳作。'
+  },
+  {
+    id: 'shi-hao-li', title: '石壕吏', author: '杜甫', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课内', genre: '五言古诗',
+    lines: [
+      '暮投石壕村，有吏夜捉人。',
+      '老翁逾墙走，老妇出门看。',
+      '吏呼一何怒！妇啼一何苦！',
+      '听妇前致词：三男邺城戍。',
+      '一男附书至，二男新战死。',
+      '存者且偷生，死者长已矣！',
+      '室中更无人，惟有乳下孙。',
+      '有孙母未去，出入无完裙。',
+      '老妪力虽衰，请从吏夜归，',
+      '急应河阳役，犹得备晨炊。',
+      '夜久语声绝，如闻泣幽咽。',
+      '天明登前途，独与老翁别。'
+    ],
+    translation: '傍晚我投宿在石壕村，有差役夜里来抓人。老头翻墙逃走了，老妇出门去察看。差役吼得多么凶狠！老妇哭得多么凄苦！我听老妇上前诉说：三个儿子都去戍守邺城。一个儿子捎信回来，说另外两个儿子刚刚战死。活着的人姑且苟活，死去的人就永远完了！家里再没有别的人，只有一个还在吃奶的孙子。因为有孙子，儿媳还没有离去，可是进出连一件完整的衣裙都没有。我这老妇虽然力气衰弱，请让我跟随差役连夜赶去，赶快去河阳服役，还能赶得上准备早饭。夜深了，说话声断绝，好像听到有人低声哭泣。天亮我登程赶路，只与老翁一人告别。',
+    notes: [
+      { term: '投', meaning: '投宿。' },
+      { term: '逾', meaning: '越过。' },
+      { term: '一何', meaning: '多么。' },
+      { term: '邺城', meaning: '今河南安阳一带，唐军与叛军激战之地。' },
+      { term: '乳下孙', meaning: '还在吃奶的孙子。' },
+      { term: '老妪', meaning: '老妇人。读 yù。' }
+    ],
+    imagery: ['石壕村', '夜', '老翁', '老妇', '差役', '乳下孙', '幽咽'],
+    emotion: '对安史之乱中百姓深重苦难的同情，以及对统治者强行征兵的控诉。',
+    appreciation: '全诗以第一人称目击者的视角如实记录，不发一句议论。“吏呼一何怒！妇啼一何苦”以强烈对比揭示冲突。老妇的诉说层层推进，从儿子战死到家中无人，最后自愿服役，把苦难写到极致。结尾“独与老翁别”留白，余悲无穷。'
+  },
+  {
+    id: 'mao-wu-wei-qiu-feng', title: '茅屋为秋风所破歌', author: '杜甫', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课内', genre: '古体诗',
+    lines: [
+      '八月秋高风怒号，卷我屋上三重茅。',
+      '茅飞渡江洒江郊，高者挂罥长林梢，',
+      '下者飘转沉塘坳。',
+      '南村群童欺我老无力，忍能对面为盗贼。',
+      '公然抱茅入竹去，唇焦口燥呼不得，归来倚杖自叹息。',
+      '俄顷风定云墨色，秋天漠漠向昏黑。',
+      '布衾多年冷似铁，娇儿恶卧踏里裂。',
+      '床头屋漏无干处，雨脚如麻未断绝。',
+      '自经丧乱少睡眠，长夜沾湿何由彻！',
+      '安得广厦千万间，大庇天下寒士俱欢颜！',
+      '风雨不动安如山。',
+      '呜呼！何时眼前突兀见此屋，',
+      '吾庐独破受冻死亦足！'
+    ],
+    translation: '八月深秋狂风怒号，卷走了我屋上的三重茅草。茅草飞过江去散落在江郊，高的挂在树梢上，低的飘转沉入池塘洼地。南村的一群孩子欺负我年老无力，竟忍心当面做起“强盗”来。公然抱着茅草跑进竹林，我喊得唇焦口燥也没有用，回来拄着拐杖独自叹息。一会儿风停了，云像墨一样黑，深秋的天色阴沉昏暗。布被盖了多年冷得像铁，孩子睡相不好把被里蹬破了。床头屋顶漏雨没有一处干燥，雨点像麻线一样密密不断。自从战乱以来我很少睡眠，长夜漫漫，湿透全身，怎么才能挨到天亮！怎样能得到千万间宽敞的大屋，让天下贫寒的读书人都住得欢畅！房屋在风雨中安稳得像山一样。唉！什么时候眼前能高高地出现这样的房屋，那时即使唯独我的茅屋破了、我被冻死也心甘情愿！',
+    notes: [
+      { term: '三重茅', meaning: '多层茅草。' },
+      { term: '挂罥', meaning: '挂着，缠绕。罥，悬挂。读 juàn。' },
+      { term: '塘坳', meaning: '池塘洼地。' },
+      { term: '忍能', meaning: '竟忍心。' },
+      { term: '俄顷', meaning: '一会儿。' },
+      { term: '布衾', meaning: '布被。' },
+      { term: '何由彻', meaning: '怎样才能挨到天亮。彻，彻晓。' },
+      { term: '大庇', meaning: '全部遮蔽、保护起来。庇，遮蔽。' },
+      { term: '突兀', meaning: '高耸的样子。' }
+    ],
+    imagery: ['秋风', '三重茅', '群童', '墨云', '布衾', '屋漏', '雨脚', '广厦'],
+    emotion: '自身遭逢苦难的悲叹，升华为忧国忧民、愿天下寒士俱欢颜的博大胸怀。',
+    appreciation: '全诗由自身茅屋被吹破写起，层层铺叙风之狂暴、童之顽劣、夜之漫长、雨之绵密，把个人苦难写到极致。结尾陡然升华，“安得广厦千万间，大庇天下寒士俱欢颜”由己及人，甚至愿以自身冻死换取天下寒士安居。全诗沉郁顿挫，是杜甫仁者情怀的最高体现。'
+  },
+  {
+    id: 'mai-tan-weng', title: '卖炭翁', author: '白居易', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课内', genre: '乐府诗',
+    lines: [
+      '卖炭翁，伐薪烧炭南山中。',
+      '满面尘灰烟火色，两鬓苍苍十指黑。',
+      '卖炭得钱何所营？身上衣裳口中食。',
+      '可怜身上衣正单，心忧炭贱愿天寒。',
+      '夜来城外一尺雪，晓驾炭车辗冰辙。',
+      '牛困人饥日已高，市南门外泥中歇。',
+      '翩翩两骑来是谁？黄衣使者白衫儿。',
+      '手把文书口称敕，回车叱牛牵向北。',
+      '一车炭，千余斤，宫使驱将惜不得。',
+      '半匹红纱一丈绫，系向牛头充炭直。'
+    ],
+    translation: '卖炭的老翁，在终南山里砍柴烧炭。满脸都是尘灰和烟熏的颜色，两鬓花白，十个手指漆黑。卖炭得来的钱做什么用？只为了身上的衣裳和口中的饭食。可怜他身上衣服单薄，却担心炭价便宜，反而希望天气更寒冷。夜里城外下了一尺厚的雪，清晨他赶着炭车碾过结冰的车辙。牛累了，人饿了，太阳已经升得很高，他在集市南门外的泥泞中歇息。轻快飞驰的两个骑马人是谁？是穿黄衣的太监和穿白衫的差役。他们手里拿着文书，口称是皇帝的命令，掉转车头大声呵斥着牛，把炭车拉向北边。一车炭有一千多斤，宫使强行赶走，老翁舍不得却毫无办法。半匹红纱和一丈绫子，系在牛头上充作炭的价钱。',
+    notes: [
+      { term: '伐薪', meaning: '砍柴。' },
+      { term: '何所营', meaning: '做什么用。营，经营。' },
+      { term: '辗冰辙', meaning: '碾过结冰的车辙。' },
+      { term: '翩翩', meaning: '轻快的样子。' },
+      { term: '敕', meaning: '皇帝的命令。读 chì。' },
+      { term: '叱', meaning: '大声呵斥。' },
+      { term: '直', meaning: '同“值”，价钱。' }
+    ],
+    imagery: ['南山', '尘灰', '烟火色', '苍苍鬓', '黑指', '一尺雪', '冰辙', '泥泞', '黄衣使者', '红纱', '绫'],
+    emotion: '对卖炭翁悲惨遭遇的深切同情，以及对宫市掠夺的强烈控诉。',
+    appreciation: '前六句写卖炭翁的艰辛与矛盾心理：“衣正单”却“愿天寒”，把生存的无奈写得入木三分。后六句写宫使强夺，以“千余斤”炭与“半匹红纱一丈绫”作悬殊对比，揭露宫市的掠夺本质。全诗以事实说话，不加议论而批判力极强。'
+  },
+  {
+    id: 'ti-po-shan-si', title: '题破山寺后禅院', author: '常建', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '清晨入古寺，初日照高林。',
+      '曲径通幽处，禅房花木深。',
+      '山光悦鸟性，潭影空人心。',
+      '万籁此都寂，但余钟磬音。'
+    ],
+    translation: '清晨我走进古寺，初升的太阳照着高高的树林。曲折的小路通向幽深之处，禅房掩映在繁茂的花木深处。山间的风光使飞鸟怡然自得，潭水的倒影使人心中杂念尽消。此时一切声响都归于寂静，只有钟磬的声音悠悠传来。',
+    notes: [
+      { term: '破山寺', meaning: '即兴福寺，在今江苏常熟。' },
+      { term: '初日', meaning: '初升的太阳。' },
+      { term: '禅房', meaning: '僧人居住修行的房间。' },
+      { term: '悦鸟性', meaning: '使鸟的性情怡然自得。' },
+      { term: '空人心', meaning: '使人心中杂念消除。' },
+      { term: '万籁', meaning: '自然界的一切声响。' },
+      { term: '钟磬', meaning: '寺院中的打击乐器。磬，读 qìng。' }
+    ],
+    imagery: ['古寺', '初日', '高林', '曲径', '禅房', '花木', '山光', '潭影', '钟磬声'],
+    emotion: '游览古寺的清幽感受，以及尘虑尽消的宁静心境。',
+    appreciation: '“曲径通幽处，禅房花木深”以“曲”“幽”“深”三字层层递进，写出禅院的清幽深邃，成为传诵名句。颈联“悦”“空”两个动词使景物具有了作用于人的力量。尾联以万籁俱寂反衬钟磬之声，写出“有声胜无声”的禅境。'
+  },
+  {
+    id: 'song-you-ren', title: '送友人', author: '李白', dynasty: '唐',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '青山横北郭，白水绕东城。',
+      '此地一为别，孤蓬万里征。',
+      '浮云游子意，落日故人情。',
+      '挥手自兹去，萧萧班马鸣。'
+    ],
+    translation: '青山横亘在城的北面，白水环绕着城的东边。在此地与你一别，你就像孤蓬一样万里远行。浮云像游子的心意飘忽不定，落日像故人的情意恋恋不舍。挥手从此离去，马儿也萧萧长鸣，依依惜别。',
+    notes: [
+      { term: '北郭', meaning: '城的北面。' },
+      { term: '孤蓬', meaning: '随风飘飞的蓬草，比喻远行的友人。' },
+      { term: '游子', meaning: '离家远行的人，指友人。' },
+      { term: '故人', meaning: '老朋友，指诗人自己。' },
+      { term: '班马', meaning: '离群的马。班，分别。' }
+    ],
+    imagery: ['青山', '北郭', '白水', '东城', '孤蓬', '浮云', '落日', '班马'],
+    emotion: '送别友人的依依不舍，以及对友人远行的关切与牵挂。',
+    appreciation: '首联以“青山”“白水”对举，色彩明丽而境界开阔。颔联以孤蓬喻友人远行。颈联“浮云游子意，落日故人情”以浮云、落日作比，一写游子之漂泊，一写故人之留恋，对仗工整而情意深长。尾联以马鸣作结，人马皆不忍别，余韵悠长。'
+  },
+  {
+    id: 'bu-suan-zi-su-shi', title: '卜算子·黄州定慧院寓居作', author: '苏轼', dynasty: '宋',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '缺月挂疏桐，漏断人初静。',
+      '谁见幽人独往来，缥缈孤鸿影。',
+      '惊起却回头，有恨无人省。',
+      '拣尽寒枝不肯栖，寂寞沙洲冷。'
+    ],
+    translation: '残月挂在稀疏的梧桐枝上，漏壶的水滴尽了，夜深人也刚刚安静下来。有谁看见那幽居之人独自往来？只有缥缈的孤鸿身影。孤鸿受惊飞起却又回头张望，心中有恨却无人理解。拣遍了寒冷的枝头都不肯栖息，甘愿在寂寞的沙洲上忍受清冷。',
+    notes: [
+      { term: '定慧院', meaning: '在今湖北黄冈，苏轼贬黄州时曾居于此。' },
+      { term: '漏断', meaning: '漏壶中的水已滴尽，指夜深。' },
+      { term: '幽人', meaning: '幽居之人，诗人自指。' },
+      { term: '缥缈', meaning: '隐约，若有若无。' },
+      { term: '省', meaning: '理解，领悟。读 xǐng。' }
+    ],
+    imagery: ['缺月', '疏桐', '漏断', '幽人', '孤鸿', '寒枝', '沙洲'],
+    emotion: '贬谪黄州时的孤寂幽愤，以及高洁自守、不肯随俗的品格。',
+    appreciation: '上片以缺月、疏桐、漏断营造清冷孤寂的氛围，以“幽人”与“孤鸿”互为映照。下片写孤鸿“惊起却回头”“拣尽寒枝不肯栖”，既是写鸿，也是写人。结句“寂寞沙洲冷”以冷收束，把贬谪的孤愤与高洁的操守融为一体。'
+  },
+  {
+    id: 'bu-suan-zi-lu-you', title: '卜算子·咏梅', author: '陆游', dynasty: '宋',
+    volume: '八下', volumeLabel: '八年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '驿外断桥边，寂寞开无主。',
+      '已是黄昏独自愁，更着风和雨。',
+      '无意苦争春，一任群芳妒。',
+      '零落成泥碾作尘，只有香如故。'
+    ],
+    translation: '驿站之外断桥旁边，一株梅花寂寞地开放，无人照管。已是黄昏时分，独自愁苦，又加上风吹雨打。它无心苦苦地与百花争夺春光，任凭群芳嫉妒。纵然零落成泥、被碾作尘土，只有它的香气依然如故。',
+    notes: [
+      { term: '驿外', meaning: '驿站之外。' },
+      { term: '无主', meaning: '无人照管。' },
+      { term: '更着', meaning: '又加上。着，遭受。' },
+      { term: '一任', meaning: '任凭。' },
+      { term: '碾作尘', meaning: '被碾成尘土。' }
+    ],
+    imagery: ['驿外', '断桥', '梅花', '黄昏', '风雨', '群芳', '泥尘', '香气'],
+    emotion: '以梅花自喻，表达虽遭打击仍坚守节操、不与世俗同流的高洁品格。',
+    appreciation: '上片写梅花处境的孤寂凄苦：断桥边、黄昏时、风雨中，层层叠加。下片写梅花的品格：“无意苦争春”写其谦退，“一任群芳妒”写其从容。结句“零落成泥碾作尘，只有香如故”以极端处境反衬精神的不灭，成为咏梅的千古绝唱。'
+  }
+];
+
+/* ==== src/poems/grade9a.js ==== */
+// 统编版初中语文古诗词 · 九年级上册（共 11 首）
+
+const GRADE_9A = [
+  {
+    id: 'xing-lu-nan', title: '行路难·其一', author: '李白', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课内', genre: '乐府诗',
+    lines: [
+      '金樽清酒斗十千，玉盘珍羞直万钱。',
+      '停杯投箸不能食，拔剑四顾心茫然。',
+      '欲渡黄河冰塞川，将登太行雪满山。',
+      '闲来垂钓碧溪上，忽复乘舟梦日边。',
+      '行路难，行路难，多歧路，今安在？',
+      '长风破浪会有时，直挂云帆济沧海。'
+    ],
+    translation: '金杯里的清酒一斗价值十千，玉盘中的珍馐价值万钱。我停下酒杯、扔下筷子吃不下去，拔出剑来四处张望，心中茫然。想要渡过黄河，冰块却堵塞了河道；想要登上太行山，大雪又铺满山峦。闲来时像姜太公那样在碧溪垂钓，忽然又像伊尹那样乘舟梦见日边。行路难啊，行路难，岔路这么多，现在我该往哪里走？总会有乘长风破万里浪的那一天，我将高高挂起云帆，横渡沧海。',
+    notes: [
+      { term: '金樽', meaning: '金制的酒杯。' },
+      { term: '珍羞', meaning: '珍贵的菜肴。羞，同“馐”。' },
+      { term: '直', meaning: '同“值”，价值。' },
+      { term: '投箸', meaning: '扔下筷子。箸，筷子。' },
+      { term: '冰塞川', meaning: '冰块堵塞河道。' },
+      { term: '垂钓碧溪', meaning: '用姜太公钓鱼的典故，表示等待时机。' },
+      { term: '乘舟梦日边', meaning: '用伊尹梦见乘舟经过日月的典故，表示得到重用。' },
+      { term: '长风破浪', meaning: '用宗悫“乘长风破万里浪”的典故，表示实现抱负。' }
+    ],
+    imagery: ['金樽', '清酒', '玉盘', '冰塞川', '雪满山', '碧溪', '云帆', '沧海'],
+    emotion: '政治失意后的抑郁茫然，以及坚信终将实现理想的乐观豪迈。',
+    appreciation: '前四句以宴席的丰盛反衬内心的茫然，以“冰塞川”“雪满山”象征仕途的阻碍。中间连用姜太公、伊尹两个典故，表现对理想的执着。结尾“长风破浪会有时，直挂云帆济沧海”陡然振起，一扫前文的抑郁，成为激励后人的千古名句。'
+  },
+  {
+    id: 'chou-le-tian', title: '酬乐天扬州初逢席上见赠', author: '刘禹锡', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课内', genre: '七言律诗',
+    lines: [
+      '巴山楚水凄凉地，二十三年弃置身。',
+      '怀旧空吟闻笛赋，到乡翻似烂柯人。',
+      '沉舟侧畔千帆过，病树前头万木春。',
+      '今日听君歌一曲，暂凭杯酒长精神。'
+    ],
+    translation: '在巴山楚水这些凄凉的地方，我被弃置了二十三年。怀念故友只能徒然吟诵《闻笛赋》，回到故乡反倒像烂柯人一样恍如隔世。沉舟的旁边千帆竞相驶过，病树的前头万木欣欣向荣。今天听了你为我歌唱的一曲，暂且借这杯酒振作精神。',
+    notes: [
+      { term: '乐天', meaning: '白居易的字。' },
+      { term: '巴山楚水', meaning: '指诗人被贬谪的朗州、连州等地。' },
+      { term: '弃置身', meaning: '被朝廷弃置的人。' },
+      { term: '闻笛赋', meaning: '晋代向秀的《思旧赋》，怀念被杀的嵇康、吕安。' },
+      { term: '烂柯人', meaning: '传说晋人王质入山观棋，斧柄腐朽，回乡已过百年。' },
+      { term: '长精神', meaning: '振作精神。' }
+    ],
+    imagery: ['巴山楚水', '沉舟', '千帆', '病树', '万木春', '杯酒'],
+    emotion: '贬谪二十三年的悲慨，以及在逆境中仍昂扬向上、相信新事物必将取代旧事物的乐观精神。',
+    appreciation: '首联以“凄凉地”“二十三年”概括贬谪生涯，颔联用向秀、王质两个典故写物是人非的沧桑。颈联“沉舟侧畔千帆过，病树前头万木春”以鲜明意象写出新陈代谢的哲理，成为传诵千古的哲理名句。尾联以酒自勉，格调由沉郁转为昂扬。'
+  },
+  {
+    id: 'shui-diao-ge-tou', title: '水调歌头·明月几时有', author: '苏轼', dynasty: '宋',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课内', genre: '词',
+    lines: [
+      '明月几时有？把酒问青天。',
+      '不知天上宫阙，今夕是何年。',
+      '我欲乘风归去，又恐琼楼玉宇，',
+      '高处不胜寒。',
+      '起舞弄清影，何似在人间。',
+      '转朱阁，低绮户，照无眠。',
+      '不应有恨，何事长向别时圆？',
+      '人有悲欢离合，月有阴晴圆缺，',
+      '此事古难全。',
+      '但愿人长久，千里共婵娟。'
+    ],
+    translation: '明月是什么时候开始有的？我举起酒杯询问青天。不知道天上的宫殿，今晚是哪一年。我想乘着风回到天上去，又担心那用美玉砌成的高楼大厦，在高处经不住寒冷。起舞玩赏自己清朗的影子，哪里比得上在人间。月光转过朱红的楼阁，低低地照进雕花的门窗，照着我这样不能入睡的人。明月不该对人有什么怨恨，为什么总是在人们离别的时候才圆呢？人有悲欢离合，月有阴晴圆缺，这种事自古以来就很难十全十美。只希望亲人能够平安长久，即使相隔千里，也能共赏这一轮美好的明月。',
+    notes: [
+      { term: '把酒', meaning: '举起酒杯。' },
+      { term: '宫阙', meaning: '宫殿。' },
+      { term: '琼楼玉宇', meaning: '用美玉建成的楼宇，指月中宫殿。' },
+      { term: '不胜寒', meaning: '经不住寒冷。' },
+      { term: '弄清影', meaning: '玩赏月光下自己清朗的影子。' },
+      { term: '绮户', meaning: '雕花的门窗。' },
+      { term: '婵娟', meaning: '形容月色美好，此处指明月。' }
+    ],
+    imagery: ['明月', '青天', '宫阙', '琼楼玉宇', '清影', '朱阁', '绮户', '婵娟'],
+    emotion: '中秋之夜对远方亲人的思念，由苦闷转向豁达，表现出对人间生活的热爱与美好祝愿。',
+    appreciation: '上片由问月到想乘风归去，又因“高处不胜寒”而回到人间，体现出世与入世的矛盾。下片由怨月到解月，以“人有悲欢离合，月有阴晴圆缺”道出人生哲理。结句“但愿人长久，千里共婵娟”突破个人离愁，化为对天下离人的美好祝愿，旷达千古。'
+  },
+  {
+    id: 'yue-ye-yi-she-di', title: '月夜忆舍弟', author: '杜甫', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '戍鼓断人行，边秋一雁声。',
+      '露从今夜白，月是故乡明。',
+      '有弟皆分散，无家问死生。',
+      '寄书长不达，况乃未休兵。'
+    ],
+    translation: '戍楼上的更鼓声断绝了行人的脚步，边塞的秋天里传来一声孤雁的鸣叫。从今夜起就是白露节气，月亮还是故乡的最明亮。弟弟们都已分散各地，没有一个家可以打听他们的生死。寄出的书信常常无法送达，何况战乱还没有停止。',
+    notes: [
+      { term: '舍弟', meaning: '对自己弟弟的谦称。' },
+      { term: '戍鼓', meaning: '戍楼上的更鼓声。' },
+      { term: '边秋', meaning: '边塞的秋天。' },
+      { term: '露从今夜白', meaning: '指白露节气。' },
+      { term: '长不达', meaning: '常常送不到。' },
+      { term: '况乃', meaning: '何况，而且。' }
+    ],
+    imagery: ['戍鼓', '边秋', '雁声', '白露', '明月', '书信'],
+    emotion: '战乱中对离散兄弟的深切思念，以及音讯不通、生死不明的焦虑与悲苦。',
+    appreciation: '首联以戍鼓、雁声写边塞秋夜的孤寂。颔联“露从今夜白，月是故乡明”看似写景，实则以主观情感改写客观物象：普天之下明月相同，诗人却偏说故乡更明，把思乡之情写到极致。颈联、尾联直写兄弟离散、书信难达，沉痛深挚。'
+  },
+  {
+    id: 'chang-sha-guo-jia-yi-zhai', title: '长沙过贾谊宅', author: '刘长卿', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '七言律诗',
+    lines: [
+      '三年谪宦此栖迟，万古惟留楚客悲。',
+      '秋草独寻人去后，寒林空见日斜时。',
+      '汉文有道恩犹薄，湘水无情吊岂知？',
+      '寂寂江山摇落处，怜君何事到天涯！'
+    ],
+    translation: '贾谊被贬谪三年，曾在此地滞留栖居，千百年来只留下这位楚地逐客的悲哀。秋草凄迷，我在他人离去之后独自寻访；寒林寂寞，只见到夕阳西斜的景象。汉文帝算是有道之君，对贾谊的恩遇尚且如此淡薄；湘水无情，凭吊屈原又有谁能知道？在这寂寞冷落、草木摇落的江山之中，可怜你为什么也来到这天涯之地！',
+    notes: [
+      { term: '谪宦', meaning: '贬官。' },
+      { term: '栖迟', meaning: '停留，淹留。' },
+      { term: '楚客', meaning: '指贾谊，他曾被贬为长沙王太傅。' },
+      { term: '汉文', meaning: '汉文帝。' },
+      { term: '恩犹薄', meaning: '恩遇尚且淡薄。' },
+      { term: '吊', meaning: '凭吊。' }
+    ],
+    imagery: ['贾谊宅', '秋草', '寒林', '日斜', '湘水', '摇落江山'],
+    emotion: '借凭吊贾谊抒发自己被贬的悲愤，以及对统治者薄待贤才的控诉。',
+    appreciation: '首联以“三年”与“万古”对比，把个人遭际升华为千古悲歌。颔联写景，“独寻”“空见”两个词透出物是人非的凄凉。颈联以汉文帝待贾谊、湘水吊屈原作典，层层设问。尾联“怜君何事到天涯”表面问贾谊，实则问自己，同病相怜，意味深长。'
+  },
+  {
+    id: 'zuo-qian-zhi-lan-guan', title: '左迁至蓝关示侄孙湘', author: '韩愈', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '七言律诗',
+    lines: [
+      '一封朝奏九重天，夕贬潮州路八千。',
+      '欲为圣明除弊事，肯将衰朽惜残年！',
+      '云横秦岭家何在？雪拥蓝关马不前。',
+      '知汝远来应有意，好收吾骨瘴江边。'
+    ],
+    translation: '早晨我把一封谏书呈递给皇帝，傍晚就被贬到八千里之外的潮州。本想为圣明的君主革除弊政，哪里肯因为年老体衰而珍惜残余的岁月！云雾横亘在秦岭上空，我的家在哪里？大雪拥塞了蓝关，连马也不肯向前。知道你远道赶来是有用意的，就请你在瘴气弥漫的江边收殓我的尸骨吧。',
+    notes: [
+      { term: '一封', meaning: '指韩愈上的《论佛骨表》。' },
+      { term: '九重天', meaning: '指皇帝居住的朝廷。' },
+      { term: '路八千', meaning: '指路途遥远，八千里是虚指。' },
+      { term: '弊事', meaning: '有害的政事，指迎奉佛骨。' },
+      { term: '肯', meaning: '岂肯。' },
+      { term: '蓝关', meaning: '蓝田关，在今陕西蓝田。' },
+      { term: '瘴江', meaning: '瘴气弥漫的江边，指潮州。' }
+    ],
+    imagery: ['九重天', '潮州', '秦岭', '云横', '蓝关', '雪拥', '马', '瘴江'],
+    emotion: '因谏迎佛骨被贬的悲愤，以及虽遭重贬仍矢志不渝、视死如归的刚正气节。',
+    appreciation: '首联以“朝奏”与“夕贬”、“九重天”与“路八千”强烈对比，写出获罪之快、贬地之远。颔联直抒胸臆，表明为革除弊政不惜残年的决心。颈联“云横秦岭家何在？雪拥蓝关马不前”以险恶景象征仕途艰危，对仗精工而气象雄浑。尾联交代后事，悲壮苍凉。'
+  },
+  {
+    id: 'shang-shan-zao-xing', title: '商山早行', author: '温庭筠', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '晨起动征铎，客行悲故乡。',
+      '鸡声茅店月，人迹板桥霜。',
+      '槲叶落山路，枳花明驿墙。',
+      '因思杜陵梦，凫雁满回塘。'
+    ],
+    translation: '清晨起来，车马的铃铎声已经响起，远行的客人悲叹着思念故乡。鸡鸣声中，茅草店上方还挂着残月；木板桥的白霜上已经印上了行人的足迹。槲树的叶子落满了山路，枳树的白花照亮了驿站的墙。因而想起昨夜梦回杜陵的情景：野鸭和大雁布满了曲折的池塘。',
+    notes: [
+      { term: '动征铎', meaning: '车马上路，铃铎作响。铎，车铃。' },
+      { term: '客行', meaning: '旅途中的人。' },
+      { term: '茅店', meaning: '用茅草盖的旅店。' },
+      { term: '槲', meaning: '一种落叶乔木。读 hú。' },
+      { term: '枳', meaning: '一种落叶灌木，春天开白花。读 zhǐ。' },
+      { term: '杜陵', meaning: '在长安城南，温庭筠的故乡。' },
+      { term: '凫雁', meaning: '野鸭和大雁。凫，读 fú。' }
+    ],
+    imagery: ['征铎', '鸡声', '茅店', '残月', '板桥', '霜', '槲叶', '枳花', '驿墙', '凫雁', '回塘'],
+    emotion: '旅途早行的孤寂辛劳，以及对故乡的深切思念。',
+    appreciation: '颔联“鸡声茅店月，人迹板桥霜”连用六个名词，不着一个动词，却把早行的时空氛围完整呈现：鸡声报晓、茅店未醒、残月未落、霜桥已有人迹。欧阳修《六一诗话》赞其“状难写之景如在目前”。尾联以昨夜梦中的故乡池塘作结，虚实相生。'
+  },
+  {
+    id: 'xian-yang-cheng-dong-lou', title: '咸阳城东楼', author: '许浑', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '七言律诗',
+    lines: [
+      '一上高城万里愁，蒹葭杨柳似汀洲。',
+      '溪云初起日沉阁，山雨欲来风满楼。',
+      '鸟下绿芜秦苑夕，蝉鸣黄叶汉宫秋。',
+      '行人莫问当年事，故国东来渭水流。'
+    ],
+    translation: '一登上高高的城楼，万里乡愁涌上心头；城外的蒹葭、杨柳像极了故乡的汀洲。溪上的云刚刚升起，夕阳已沉落在楼阁之后；山雨将要来临，狂风吹满了整座高楼。飞鸟落在长满绿草的秦代宫苑，暮色中蝉在黄叶间鸣叫，汉代宫殿已是一片秋意。过路的人不要追问当年的往事，只有故国的渭水依旧向东流去。',
+    notes: [
+      { term: '汀洲', meaning: '水边的沙洲。' },
+      { term: '日沉阁', meaning: '夕阳沉落在楼阁之后。' },
+      { term: '绿芜', meaning: '丛生的绿草。' },
+      { term: '秦苑', meaning: '秦代的宫苑。' },
+      { term: '汉宫', meaning: '汉代的宫殿。' },
+      { term: '故国', meaning: '指秦汉旧都咸阳。' }
+    ],
+    imagery: ['高城', '蒹葭', '杨柳', '汀洲', '溪云', '日沉阁', '山雨', '风满楼', '绿芜', '秦苑', '黄叶', '汉宫', '渭水'],
+    emotion: '登楼吊古的苍凉，以及对唐王朝国势衰微的隐忧。',
+    appreciation: '首联写登楼即生万里之愁。颔联“溪云初起日沉阁，山雨欲来风满楼”既写眼前景，又暗寓政治形势的动荡，成为传诵千古的名句。颈联以“秦苑”“汉宫”的荒废写历史兴亡。尾联以渭水东流作结，把无穷感慨化入无言的江流。'
+  },
+  {
+    id: 'wu-ti-li-shang-yin', title: '无题·相见时难别亦难', author: '李商隐', dynasty: '唐',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '七言律诗',
+    lines: [
+      '相见时难别亦难，东风无力百花残。',
+      '春蚕到死丝方尽，蜡炬成灰泪始干。',
+      '晓镜但愁云鬓改，夜吟应觉月光寒。',
+      '蓬山此去无多路，青鸟殷勤为探看。'
+    ],
+    translation: '相见本就不易，分别更是难舍难分；暮春时东风无力，百花凋残。春蚕直到死去才把丝吐尽，蜡烛烧成灰烬眼泪才会流干。清晨对镜只愁鬓发已经改变，夜里吟诗应当觉得月色清寒。蓬莱仙山离这里并不远，希望青鸟殷勤地为我探看。',
+    notes: [
+      { term: '东风', meaning: '春风。' },
+      { term: '丝', meaning: '与“思”谐音，双关相思。' },
+      { term: '蜡炬', meaning: '蜡烛。' },
+      { term: '云鬓', meaning: '青年女子浓密如云的鬓发。' },
+      { term: '蓬山', meaning: '蓬莱山，传说中的海上仙山，此处指对方居所。' },
+      { term: '青鸟', meaning: '神话中西王母的信使，此处指传递消息的人。' }
+    ],
+    imagery: ['东风', '百花残', '春蚕', '蜡炬', '晓镜', '云鬓', '月光', '蓬山', '青鸟'],
+    emotion: '至死不渝的相思与爱情，以及相见无期的痛苦与执着。',
+    appreciation: '首句以“难”字重复，把相见之难与分别之难叠在一起。颔联“春蚕到死丝方尽，蜡炬成灰泪始干”以春蚕吐丝、蜡烛流泪作比喻，又用“丝”与“思”的谐音双关，成为表达至死不渝爱情的名句，今人常借以赞美教师的奉献精神。'
+  },
+  {
+    id: 'xing-xiang-zi-qin-guan', title: '行香子·树绕村庄', author: '秦观', dynasty: '宋',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '树绕村庄，水满陂塘。',
+      '倚东风，豪兴徜徉。',
+      '小园几许，收尽春光。',
+      '有桃花红，李花白，菜花黄。',
+      '远远围墙，隐隐茅堂。',
+      '飏青旗，流水桥旁。',
+      '偶然乘兴，步过东冈。',
+      '正莺儿啼，燕儿舞，蝶儿忙。'
+    ],
+    translation: '绿树环绕着村庄，池塘里涨满了春水。迎着东风，豪情兴致油然而生，我悠然漫步。小小的园子有多少呢？却收尽了整个春天的风光：有桃花的红、李花的白、菜花的黄。远处是围墙，隐约可见茅草屋。青色的酒旗在流水桥旁飘扬。偶然乘着兴致，步行翻过东边的山冈。正看到黄莺在啼叫，燕子在飞舞，蝴蝶在忙碌。',
+    notes: [
+      { term: '陂塘', meaning: '池塘。陂，池塘的岸。读 bēi。' },
+      { term: '徜徉', meaning: '安闲自在地行走。' },
+      { term: '几许', meaning: '多少。' },
+      { term: '飏', meaning: '飘扬。读 yáng。' },
+      { term: '青旗', meaning: '青色的酒旗。' }
+    ],
+    imagery: ['绿树', '村庄', '陂塘', '东风', '桃花', '李花', '菜花', '围墙', '茅堂', '青旗', '流水', '小桥', '莺', '燕', '蝶'],
+    emotion: '春日游赏的欢快与对田园风光的由衷喜爱。',
+    appreciation: '全词以白描手法写春日田园。上片“桃花红，李花白，菜花黄”以三个短句铺陈色彩，明丽如画。下片“莺儿啼，燕儿舞，蝶儿忙”以三个主谓短句写出动态的生机，结尾一个“忙”字尤见活泼。全词节奏轻快，洋溢着对生活的热爱。'
+  },
+  {
+    id: 'chou-nu-er-xin-qi-ji', title: '丑奴儿·书博山道中壁', author: '辛弃疾', dynasty: '宋',
+    volume: '九上', volumeLabel: '九年级上册', kind: '课外诵读', genre: '词',
+    lines: [
+      '少年不识愁滋味，爱上层楼。',
+      '爱上层楼，为赋新词强说愁。',
+      '而今识尽愁滋味，欲说还休。',
+      '欲说还休，却道“天凉好个秋”！'
+    ],
+    translation: '少年时不懂得愁是什么滋味，喜欢登上高楼。爱上层楼，为了写出新词，勉强说自己有愁。如今已经尝尽了愁的滋味，想要诉说却又停住。欲说还休，最后只说了一句“天凉好个秋”！',
+    notes: [
+      { term: '丑奴儿', meaning: '词牌名，又名采桑子。' },
+      { term: '博山', meaning: '博山在今江西广丰西南，词人闲居时常游于此。' },
+      { term: '识尽', meaning: '尝尽，深深体会。' },
+      { term: '强说愁', meaning: '勉强说愁。强，勉强。' },
+      { term: '欲说还休', meaning: '想说却又停住。' }
+    ],
+    imagery: ['层楼', '新词', '秋'],
+    emotion: '壮志难酬的深沉悲愤，以及饱经忧患后欲说无门的无奈与凄凉。',
+    appreciation: '上片写少年时无愁而强说愁，下片写如今愁极而无从诉说。“爱上层楼”“欲说还休”两组叠句，形成回环往复的节奏。结句“天凉好个秋”以一句极平常的话收束，把满腔悲愤化为欲言又止的沉默，含蓄深沉，力透纸背。'
+  }
+];
+
+/* ==== src/poems/grade9b.js ==== */
+// 统编版初中语文古诗词 · 九年级下册（共 17 首）
+
+const GRADE_9B = [
+  {
+    id: 'yu-jia-ao-fan-zhong-yan', title: '渔家傲·秋思', author: '范仲淹', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '词',
+    lines: [
+      '塞下秋来风景异，衡阳雁去无留意。',
+      '四面边声连角起，千嶂里，长烟落日孤城闭。',
+      '浊酒一杯家万里，燕然未勒归无计。',
+      '羌管悠悠霜满地，人不寐，将军白发征夫泪。'
+    ],
+    translation: '边塞的秋天风景与内地大不相同，向衡阳飞去的大雁毫无留恋之意。四面边塞特有的声音随着号角一起响起，在层层山峰之间，长烟直上、落日西沉，一座孤城紧紧关闭。饮一杯浊酒，想起万里之外的家乡；功业未成，无法归去。羌笛声悠扬，寒霜铺满大地，人们不能入睡，将军愁白了头发，征夫流下了眼泪。',
+    notes: [
+      { term: '塞下', meaning: '边塞一带。' },
+      { term: '衡阳雁去', meaning: '大雁向衡阳飞去，传说衡阳有回雁峰，雁至此不再南飞。' },
+      { term: '边声', meaning: '边塞特有的声音，如风声、马嘶、号角等。' },
+      { term: '千嶂', meaning: '层层叠叠的山峰。嶂，直立像屏障的山峰。' },
+      { term: '燕然未勒', meaning: '用东汉窦宪破北匈奴、刻石燕然山的典故，表示功业未成。' },
+      { term: '羌管', meaning: '羌笛。' }
+    ],
+    imagery: ['塞下秋景', '衡阳雁', '边声', '号角', '千嶂', '长烟', '落日', '孤城', '浊酒', '羌管', '霜'],
+    emotion: '戍边将士思乡与报国的矛盾，以及功业未成、归家无计的悲壮苍凉。',
+    appreciation: '上片写边塞秋景的荒凉奇异，“长烟落日孤城闭”构图壮阔而孤寂。下片写将士的内心矛盾：想归家而功业未成。结句“将军白发征夫泪”把将军与征夫的情感并列，悲壮沉郁，开宋代边塞词的先声。'
+  },
+  {
+    id: 'jiang-cheng-zi-su-shi', title: '江城子·密州出猎', author: '苏轼', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '词',
+    lines: [
+      '老夫聊发少年狂，左牵黄，右擎苍，',
+      '锦帽貂裘，千骑卷平冈。',
+      '为报倾城随太守，亲射虎，看孙郎。',
+      '酒酣胸胆尚开张，鬓微霜，又何妨！',
+      '持节云中，何日遣冯唐？',
+      '会挽雕弓如满月，西北望，射天狼。'
+    ],
+    translation: '我姑且抒发一下少年人的豪狂，左手牵着黄狗，右臂托着苍鹰，戴着锦帽、穿着貂裘，率领千骑随从席卷平坦的山冈。为了报答全城百姓跟随太守出猎的盛情，我要亲自射虎，让大家看看孙权当年的英姿。酒喝到酣畅时，胸襟更加开阔，胆气更加豪壮，两鬓虽已花白，那又有什么关系！朝廷何时才能像派遣冯唐赦免云中守魏尚那样，也派人来重用我呢？我定将拉开雕弓像满月一样，朝着西北方，射向那颗天狼星。',
+    notes: [
+      { term: '聊', meaning: '姑且，暂且。' },
+      { term: '左牵黄，右擎苍', meaning: '左手牵黄狗，右臂托苍鹰。擎，举。' },
+      { term: '千骑', meaning: '形容随从之多。' },
+      { term: '倾城', meaning: '全城的人。' },
+      { term: '孙郎', meaning: '孙权，曾亲自射虎。' },
+      { term: '冯唐', meaning: '汉文帝时冯唐奉命赦免云中守魏尚，此处用典表示希望被重用。' },
+      { term: '天狼', meaning: '星名，古人以为主侵掠，此处指西夏。' }
+    ],
+    imagery: ['黄狗', '苍鹰', '锦帽貂裘', '千骑', '平冈', '虎', '雕弓', '满月', '天狼星'],
+    emotion: '出猎的豪迈狂放，以及渴望被朝廷重用、杀敌报国的壮志豪情。',
+    appreciation: '上片写出猎的盛况，“卷”字写出千骑奔驰的气势。下片由狩猎转入抒怀，用冯唐典故表达希望被重用的心愿。结句“会挽雕弓如满月，西北望，射天狼”以挽弓射星的动作收束，豪气干云。苏轼自称此词“令东州壮士抵掌顿足而歌之，吹笛击鼓以为节，颇壮观也”。'
+  },
+  {
+    id: 'po-zhen-zi-xin-qi-ji', title: '破阵子·为陈同甫赋壮词以寄之', author: '辛弃疾', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '词',
+    lines: [
+      '醉里挑灯看剑，梦回吹角连营。',
+      '八百里分麾下炙，五十弦翻塞外声。',
+      '沙场秋点兵。',
+      '马作的卢飞快，弓如霹雳弦惊。',
+      '了却君王天下事，赢得生前身后名。',
+      '可怜白发生！'
+    ],
+    translation: '醉意中我挑亮灯火细看宝剑，梦醒时听见各军营连成一片的号角声。将军把烤牛肉分给部下享用，乐师奏起雄壮的边塞乐曲。秋日的战场上正在检阅军队。战马像的卢马那样飞驰，弓弦响起如霹雳般惊心。完成君王收复失地的大业，赢得生前身后的英名。可惜如今已是白发丛生！',
+    notes: [
+      { term: '陈同甫', meaning: '陈亮，字同甫，辛弃疾的好友。' },
+      { term: '挑灯', meaning: '拨亮灯芯。' },
+      { term: '八百里', meaning: '指牛，古时名牛“八百里驳”。' },
+      { term: '麾下', meaning: '部下。麾，古代指挥军队的旗子。' },
+      { term: '五十弦', meaning: '指瑟一类的乐器。' },
+      { term: '的卢', meaning: '刘备的坐骑，传说能一跃三丈。' },
+      { term: '了却', meaning: '完成。' }
+    ],
+    imagery: ['灯', '宝剑', '号角', '连营', '炙肉', '塞外声', '沙场', '的卢马', '弓', '霹雳'],
+    emotion: '渴望率军北伐、收复失地的壮志，以及壮志难酬、白发已生的悲愤。',
+    appreciation: '前九句写梦中的军旅生活：从挑灯看剑到吹角连营，从分炙犒军到沙场点兵，从马快弓鸣到建功立业，气势步步推高。结句“可怜白发生”陡然一转，由壮烈的梦境跌回失意的现实，五字中包含无穷悲愤。全词壮词与悲情形成强烈反差。'
+  },
+  {
+    id: 'man-jiang-hong-qiu-jin', title: '满江红·小住京华', author: '秋瑾', dynasty: '清末',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '词',
+    lines: [
+      '小住京华，早又是中秋佳节。',
+      '为篱下黄花开遍，秋容如拭。',
+      '四面歌残终破楚，八年风味徒思浙。',
+      '苦将侬强派作蛾眉，殊未屑！',
+      '身不得，男儿列，心却比，男儿烈。',
+      '算平生肝胆，因人常热。',
+      '俗子胸襟谁识我？英雄末路当折磨。',
+      '莽红尘何处觅知音？青衫湿！'
+    ],
+    translation: '在京城暂住，转眼又到了中秋佳节。篱笆下的菊花开遍，秋色明净如洗。四面楚歌的歌声残破，最终打破楚地；八年来客居京华的生活徒然思念浙江故乡。苦苦地把我强行安排作女子，我实在不屑！我的身体虽然不在男子之列，心却比男子还要刚烈。算来平生一副侠义心肠，常常为别人的事而热血沸腾。庸俗之辈的胸襟谁能理解我？英雄走到末路时总是备受折磨。茫茫人世间到哪里去寻觅知音？想到这里，泪水沾湿了青衫！',
+    notes: [
+      { term: '小住京华', meaning: '在京城短暂居住。京华，京城。' },
+      { term: '四面歌残终破楚', meaning: '用项羽四面楚歌的典故，比喻国势危亡。' },
+      { term: '八年风味徒思浙', meaning: '八年来京华生活徒然思念浙江故乡。' },
+      { term: '侬', meaning: '我。' },
+      { term: '蛾眉', meaning: '指女子。' },
+      { term: '殊未屑', meaning: '极不甘心，不屑。' },
+      { term: '因人常热', meaning: '为别人的事而热心。' },
+      { term: '青衫湿', meaning: '用白居易《琵琶行》“江州司马青衫湿”的典故，形容流泪。' }
+    ],
+    imagery: ['京华', '中秋', '黄花', '秋容', '楚歌', '蛾眉', '男儿', '青衫'],
+    emotion: '巾帼英雄冲破家庭牢笼、追求救国理想的豪情，以及知音难觅的孤寂悲愤。',
+    appreciation: '上片写中秋京华的情景与对包办婚姻的不满。下片“身不得，男儿列，心却比，男儿烈”以三字短句反复对比，铿锵有力，写出巾帼不让须眉的气概。结句“莽红尘何处觅知音？青衫湿”把豪情转为孤寂，情感跌宕。'
+  },
+  {
+    id: 'ding-feng-bo-su-shi', title: '定风波·莫听穿林打叶声', author: '苏轼', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '（三月七日，沙湖道中遇雨，雨具先去，同行皆狼狈，余独不觉。已而遂晴，故作此词。）',
+      '莫听穿林打叶声，何妨吟啸且徐行。',
+      '竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。',
+      '料峭春风吹酒醒，微冷，',
+      '山头斜照却相迎。',
+      '回首向来萧瑟处，归去，',
+      '也无风雨也无晴。'
+    ],
+    translation: '（三月七日，在沙湖路上遇到大雨，雨具先前被人带走了，同行的人都狼狈不堪，只有我不觉得。不久天就晴了，于是写下这首词。）不必去听那穿林打叶的雨声，不妨一边吟咏长啸，一边慢慢行走。手拄竹杖、脚穿草鞋，比骑马还要轻快，有什么可怕？披着一领蓑衣，任凭一生风雨。微寒的春风吹醒我的酒意，略感清冷，山头西斜的阳光却迎面照来。回头望一眼刚才风雨萧瑟的地方，坦然归去，心头既无所谓风雨，也无所谓晴朗。',
+    notes: [
+      { term: '狼狈', meaning: '形容窘迫不堪的样子。' },
+      { term: '余独不觉', meaning: '只有我不觉得狼狈。' },
+      { term: '吟啸', meaning: '吟咏长啸，表示从容。' },
+      { term: '芒鞋', meaning: '草鞋。' },
+      { term: '料峭', meaning: '形容微寒。' },
+      { term: '萧瑟', meaning: '风雨吹打树木的声音。' }
+    ],
+    imagery: ['穿林打叶声', '竹杖', '芒鞋', '蓑衣', '烟雨', '料峭春风', '山头斜照'],
+    emotion: '面对人生风雨的从容豁达，以及超然物外、不为外境所动的人生态度。',
+    appreciation: '词前小序交代写作缘由。正文以“莫听”“何妨”“谁怕”连续三个否定与反问，写出对风雨的蔑视。“一蓑烟雨任平生”由眼前雨景升华为人生态度。结句“也无风雨也无晴”把外界的变化与内心的平静合而为一，旷达超脱，是苏轼人生哲学的集中体现。'
+  },
+  {
+    id: 'lin-jiang-xian-chen-yu-yi', title: '临江仙·夜登小阁，忆洛中旧游', author: '陈与义', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '忆昔午桥桥上饮，坐中多是豪英。',
+      '长沟流月去无声。',
+      '杏花疏影里，吹笛到天明。',
+      '二十余年如一梦，此身虽在堪惊。',
+      '闲登小阁看新晴。',
+      '古今多少事，渔唱起三更。'
+    ],
+    translation: '回忆当年在午桥的桥上饮酒，在座的大多是英雄豪杰。长长的溪沟里月影随水流去，悄无声息。在稀疏的杏花影里，我们吹笛直到天明。二十多年过去恍如一梦，此身虽然还在，回想起来仍感惊心。闲来登上小阁，观赏雨后新晴的景色。古往今来多少兴亡大事，都化作三更时分渔夫的歌唱。',
+    notes: [
+      { term: '午桥', meaning: '在洛阳南面，唐代裴度的别墅所在。' },
+      { term: '豪英', meaning: '英雄豪杰。' },
+      { term: '长沟', meaning: '长长的溪沟。' },
+      { term: '疏影', meaning: '稀疏的影子。' },
+      { term: '堪惊', meaning: '足以令人惊心。' },
+      { term: '渔唱', meaning: '渔人的歌唱。' }
+    ],
+    imagery: ['午桥', '长沟', '流月', '杏花疏影', '笛声', '小阁', '新晴', '渔唱'],
+    emotion: '对往昔豪游的追忆，以及国破家亡后恍如隔世的惊悸与沧桑。',
+    appreciation: '上片追忆洛阳旧游，“长沟流月去无声”“杏花疏影里，吹笛到天明”以清丽笔触写出当年欢聚的雅致。下片陡然转入现实，“二十余年如一梦，此身虽在堪惊”写出劫后余生的惊惧。结句以渔唱收束，把兴亡之叹化入悠远的歌声。'
+  },
+  {
+    id: 'tai-chang-yin-xin-qi-ji', title: '太常引·建康中秋夜为吕叔潜赋', author: '辛弃疾', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '一轮秋影转金波，飞镜又重磨。',
+      '把酒问姮娥：被白发，欺人奈何？',
+      '乘风好去，长空万里，直下看山河。',
+      '斫去桂婆娑，人道是，清光更多。'
+    ],
+    translation: '一轮秋月缓缓转动，洒下金色的光波，就像飞天的明镜又被重新磨亮。我举起酒杯询问月中的嫦娥：白发这样欺人，该怎么办？正好乘着风飞上万里长空，俯视大地山河。砍去月中枝叶婆娑的桂树，人们说，这样月光的清辉就会更加明亮。',
+    notes: [
+      { term: '吕叔潜', meaning: '词人的友人。' },
+      { term: '金波', meaning: '形容月光。' },
+      { term: '飞镜', meaning: '比喻月亮。' },
+      { term: '姮娥', meaning: '即嫦娥，传说中的月中女神。' },
+      { term: '斫', meaning: '砍。读 zhuó。' },
+      { term: '桂婆娑', meaning: '月中桂树枝叶纷披的样子。' }
+    ],
+    imagery: ['秋月', '金波', '飞镜', '姮娥', '白发', '长空', '山河', '桂树', '清光'],
+    emotion: '中秋夜对时光流逝的感慨，以及渴望扫清障碍、恢复山河的壮志。',
+    appreciation: '上片以“飞镜又重磨”写月之明亮，以“被白发，欺人奈何”写出对岁月流逝的无奈。下片陡转豪迈，“乘风好去，长空万里，直下看山河”境界宏阔。结句“斫去桂婆娑，人道是，清光更多”以砍桂作喻，暗寓扫除奸邪、恢复山河的政治理想。'
+  },
+  {
+    id: 'huan-xi-sha-na-lan-de', title: '浣溪沙·身向云山那畔行', author: '纳兰性德', dynasty: '清',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '词',
+    lines: [
+      '身向云山那畔行，北风吹断马嘶声，',
+      '深秋远塞若为情！',
+      '一抹晚烟荒戍垒，半竿斜日旧关城。',
+      '古今幽恨几时平！'
+    ],
+    translation: '向着云山那一边的远方前行，北风吹断了马的嘶鸣声，深秋时节在遥远的边塞该是怎样一种心情！一抹傍晚的烟雾笼罩着荒废的营垒，半竿高的斜阳照着古老的关城。古往今来的幽怨怅恨，什么时候才能平息！',
+    notes: [
+      { term: '那畔', meaning: '那边。' },
+      { term: '若为情', meaning: '是怎样的心情。' },
+      { term: '荒戍垒', meaning: '荒废的边防营垒。' },
+      { term: '旧关城', meaning: '古老的关隘城楼。' },
+      { term: '幽恨', meaning: '深藏在心中的怨恨。' }
+    ],
+    imagery: ['云山', '北风', '马嘶声', '深秋远塞', '晚烟', '荒戍垒', '斜日', '旧关城'],
+    emotion: '出使边塞的孤寂凄凉，以及面对历史遗迹产生的千古兴亡之叹。',
+    appreciation: '上片写行旅中的孤寂：北风、马嘶、深秋远塞，声色俱备。下片以“一抹晚烟”“半竿斜日”两幅画面写荒废的戍垒与关城，构图精妙。结句“古今幽恨几时平”由眼前景引发历史感慨，苍凉沉郁。'
+  },
+  {
+    id: 'shi-wu-cong-jun-zheng', title: '十五从军征', author: '《乐府诗集》', dynasty: '汉',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '乐府诗',
+    lines: [
+      '十五从军征，八十始得归。',
+      '道逢乡里人：“家中有阿谁？”',
+      '“遥看是君家，松柏冢累累。”',
+      '兔从狗窦入，雉从架上飞。',
+      '中庭生旅谷，井上生旅葵。',
+      '舂谷持作饭，采葵持作羹。',
+      '羹饭一时熟，不知贻阿谁。',
+      '出门东向看，泪落沾我衣。'
+    ],
+    translation: '十五岁就从军出征，八十岁才得以回到故乡。路上遇到同乡的人，问他：“我家里还有谁？”他回答说：“远远望去那就是你的家，只见到松柏成林、坟墓累累。”野兔从狗洞里钻进来，野鸡从屋架上飞过。庭院里长满了野生的谷子，井台上长出了野生的葵菜。我舂谷做饭，采葵做羹。羹饭一会儿就做好了，却不知道该送给谁吃。走出门向东张望，泪水落下沾湿了我的衣裳。',
+    notes: [
+      { term: '始', meaning: '才。' },
+      { term: '阿谁', meaning: '谁。阿，语气词。' },
+      { term: '冢累累', meaning: '坟墓一个连着一个。' },
+      { term: '狗窦', meaning: '狗洞。' },
+      { term: '雉', meaning: '野鸡。' },
+      { term: '旅谷', meaning: '野生的谷子。旅，野生。' },
+      { term: '贻', meaning: '赠送。读 yí。' }
+    ],
+    imagery: ['松柏', '累累冢', '兔', '雉', '旅谷', '旅葵', '羹饭', '泪'],
+    emotion: '老兵归来家破人亡的悲怆，以及对残酷战争的血泪控诉。',
+    appreciation: '全诗以“十五”与“八十”的巨大时间跨度开篇，一句话写尽一生从军。“兔从狗窦入，雉从架上飞”“中庭生旅谷，井上生旅葵”以六组荒凉意象写家宅的破败，不发议论而惨状自现。结尾“不知贻阿谁”“泪落沾我衣”，把孤苦无依写到极致。'
+  },
+  {
+    id: 'bai-xue-ge-song-wu', title: '白雪歌送武判官归京', author: '岑参', dynasty: '唐',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '歌行体',
+    lines: [
+      '北风卷地白草折，胡天八月即飞雪。',
+      '忽如一夜春风来，千树万树梨花开。',
+      '散入珠帘湿罗幕，狐裘不暖锦衾薄。',
+      '将军角弓不得控，都护铁衣冷难着。',
+      '瀚海阑干百丈冰，愁云惨淡万里凝。',
+      '中军置酒饮归客，胡琴琵琶与羌笛。',
+      '纷纷暮雪下辕门，风掣红旗冻不翻。',
+      '轮台东门送君去，去时雪满天山路。',
+      '山回路转不见君，雪上空留马行处。'
+    ],
+    translation: '北风席卷大地，白草被吹折，胡地八月就飘起了大雪。忽然好像一夜之间春风吹来，千树万树都开满了梨花。雪花散入珠帘、打湿罗幕，狐皮袍子也不觉得暖，锦被显得单薄。将军的角弓冻得拉不开，都护的铁甲冷得难以穿上。沙漠上横着百丈厚的坚冰，愁云惨淡，万里凝结。在中军营帐设酒宴送别归京的客人，胡琴、琵琶与羌笛齐鸣。傍晚的大雪纷纷落在辕门上，红旗被冻住，风吹也不翻动。在轮台东门送你离去，你走的时候大雪铺满天山之路。山势回环，道路曲折，我看不见你的身影，雪地上只留下一行马蹄的痕迹。',
+    notes: [
+      { term: '白草', meaning: '西域的一种草，干枯后呈白色。' },
+      { term: '胡天', meaning: '指西域的天空。' },
+      { term: '梨花', meaning: '比喻雪。' },
+      { term: '罗幕', meaning: '丝绸制的帐幕。' },
+      { term: '角弓', meaning: '两端用兽角装饰的弓。' },
+      { term: '瀚海', meaning: '指沙漠。' },
+      { term: '阑干', meaning: '纵横交错的样子。' },
+      { term: '中军', meaning: '主帅的营帐。' },
+      { term: '辕门', meaning: '军营的门。' },
+      { term: '掣', meaning: '拉，扯。读 chè。' }
+    ],
+    imagery: ['北风', '白草', '飞雪', '梨花', '珠帘', '罗幕', '角弓', '铁衣', '瀚海', '百丈冰', '愁云', '红旗', '天山', '马行处'],
+    emotion: '边塞奇景的赞叹，以及送别友人的依依不舍与怅惘。',
+    appreciation: '“忽如一夜春风来，千树万树梨花开”以春花喻冬雪，把苦寒写得明丽壮美，是千古名句。全诗以雪为线索，由咏雪到送别，结尾“山回路转不见君，雪上空留马行处”以目送之景收束，不言离愁而离愁自现，余味无穷。'
+  },
+  {
+    id: 'nan-xiang-zi-xin-qi-ji', title: '南乡子·登京口北固亭有怀', author: '辛弃疾', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '词',
+    lines: [
+      '何处望神州？满眼风光北固楼。',
+      '千古兴亡多少事？悠悠。',
+      '不尽长江滚滚流。',
+      '年少万兜鍪，坐断东南战未休。',
+      '天下英雄谁敌手？曹刘。',
+      '生子当如孙仲谋。'
+    ],
+    translation: '从哪里可以眺望中原故土？满眼都是北固楼一带的美好风光。千百年来有多少兴亡大事？都悠悠远去，只有不尽的长江滚滚东流。年轻时就统领万军，占据东南一方，战斗从未停休。天下英雄谁能是他的对手？只有曹操和刘备。生个儿子就应当像孙仲谋那样。',
+    notes: [
+      { term: '京口', meaning: '今江苏镇江，三国时孙权曾在此建都。' },
+      { term: '北固亭', meaning: '在镇江北固山上，下临长江。' },
+      { term: '神州', meaning: '指中原地区，当时已被金人占领。' },
+      { term: '兜鍪', meaning: '古代作战时戴的头盔，代指士兵。读 dōu móu。' },
+      { term: '坐断', meaning: '占据。' },
+      { term: '曹刘', meaning: '曹操和刘备。' },
+      { term: '孙仲谋', meaning: '孙权，字仲谋。' }
+    ],
+    imagery: ['神州', '北固楼', '长江', '兜鍪', '英雄'],
+    emotion: '对中原沦陷的痛惜，对英雄人物的追慕，以及渴望恢复河山的壮志。',
+    appreciation: '上片以“何处望神州”的设问起笔，把北伐之志寄于山河。“千古兴亡多少事？悠悠。不尽长江滚滚流”以江流写历史，气象阔大。下片追怀孙权年少有为、坐断东南，末句“生子当如孙仲谋”用曹操原话，暗讽南宋朝廷无人。全词三问三答，层层推进。'
+  },
+  {
+    id: 'guo-ling-ding-yang', title: '过零丁洋', author: '文天祥', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '七言律诗',
+    lines: [
+      '辛苦遭逢起一经，干戈寥落四周星。',
+      '山河破碎风飘絮，身世浮沉雨打萍。',
+      '惶恐滩头说惶恐，零丁洋里叹零丁。',
+      '人生自古谁无死？留取丹心照汗青。'
+    ],
+    translation: '回想我早年苦读经书，通过科举入仕，在荒凉冷落的战火中度过了四年。国家山河支离破碎，像狂风中飘飞的柳絮；自己身世坎坷沉浮，像暴雨中飘打的浮萍。当年在惶恐滩头忧惧国事，如今在零丁洋上感叹身世孤零。自古以来谁能长生不死？我要留下一颗赤诚的报国之心，永远照耀史册。',
+    notes: [
+      { term: '起一经', meaning: '指因精通某一经书而通过科举入仕。' },
+      { term: '干戈', meaning: '两种兵器，代指战争。' },
+      { term: '四周星', meaning: '四年。' },
+      { term: '惶恐滩', meaning: '在今江西万安，赣江十八滩之一。' },
+      { term: '零丁洋', meaning: '即伶仃洋，在今广东珠江口外。' },
+      { term: '丹心', meaning: '赤诚的心，报国之心。' },
+      { term: '汗青', meaning: '史册。古代在竹简上记事，先用火烤竹片使水分蒸发，称为汗青。' }
+    ],
+    imagery: ['干戈', '风飘絮', '雨打萍', '惶恐滩', '零丁洋', '丹心', '汗青'],
+    emotion: '国破家亡的悲愤，以及视死如归、舍生取义的崇高民族气节。',
+    appreciation: '颔联“山河破碎风飘絮，身世浮沉雨打萍”以两个贴切比喻写国家与个人的双重苦难，对仗工整而意象凄苦。颈联巧用“惶恐滩”“零丁洋”两个地名的字面意义，一语双关。尾联“人生自古谁无死？留取丹心照汗青”由悲转壮，成为中华民族气节的千古绝唱。'
+  },
+  {
+    id: 'shan-po-yang-tong-guan', title: '山坡羊·潼关怀古', author: '张养浩', dynasty: '元',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课内', genre: '散曲',
+    lines: [
+      '峰峦如聚，波涛如怒，山河表里潼关路。',
+      '望西都，意踌躇。',
+      '伤心秦汉经行处，宫阙万间都做了土。',
+      '兴，百姓苦；',
+      '亡，百姓苦。'
+    ],
+    translation: '山峰像从四面聚集而来，波涛像在发怒咆哮，潼关内外山河险要。远望西边的长安，心潮起伏，思绪万千。令人伤心的是秦汉两朝经过的地方，那万间宫殿如今都化作了尘土。王朝兴盛，百姓受苦；王朝灭亡，百姓还是受苦。',
+    notes: [
+      { term: '峰峦如聚', meaning: '山峰从四面聚集，形容群山环抱。' },
+      { term: '波涛如怒', meaning: '波涛汹涌，像在发怒。' },
+      { term: '山河表里', meaning: '指潼关外有黄河、内有华山，山河互为表里。' },
+      { term: '西都', meaning: '指长安。' },
+      { term: '踌躇', meaning: '犹豫不决，心潮起伏。' },
+      { term: '经行处', meaning: '经过的地方。' }
+    ],
+    imagery: ['峰峦', '波涛', '潼关', '西都', '秦汉宫阙', '尘土'],
+    emotion: '对历史兴亡的深沉感慨，以及对百姓疾苦的深切同情。',
+    appreciation: '前两句以“聚”“怒”两个动词赋予山河以人的情感，气势逼人。中间写秦汉宫阙化为尘土的历史沧桑。结尾“兴，百姓苦；亡，百姓苦”以极简的八个字道破封建王朝兴亡的本质，跳出个人得失与王朝更替的局限，把目光投向普通百姓，立意高远。'
+  },
+  {
+    id: 'nan-an-jun', title: '南安军', author: '文天祥', dynasty: '宋',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '梅花南北路，风雨湿征衣。',
+      '出岭同谁出？归乡如此归！',
+      '山河千古在，城郭一时非。',
+      '饿死真吾事，梦中行采薇。'
+    ],
+    translation: '梅花岭南北两条道路，凄风苦雨打湿了我的征衣。翻越山岭时与谁一同出来？如今被俘押回故乡，却是这样归来！山河千年依旧存在，城郭却在一时之间面目全非。饿死真是我应尽的本分，梦中仍在践行伯夷、叔齐采薇而食的志向。',
+    notes: [
+      { term: '南安军', meaning: '南宋军名，治所在今江西大余。' },
+      { term: '梅花南北路', meaning: '指梅花岭南北的道路。' },
+      { term: '出岭', meaning: '翻越山岭。' },
+      { term: '城郭一时非', meaning: '城郭在短时间内已被破坏。' },
+      { term: '采薇', meaning: '用伯夷、叔齐不食周粟、采薇而食的典故，表示坚守气节。' }
+    ],
+    imagery: ['梅花路', '风雨', '征衣', '山岭', '山河', '城郭', '采薇'],
+    emotion: '兵败被俘的悲愤，以及宁死不屈、以死报国的坚定气节。',
+    appreciation: '首联以风雨湿衣写行军的艰辛。颔联“出岭同谁出？归乡如此归”以两组对比，写出当年出师与今日被俘的落差，痛切深沉。颈联“山河千古在，城郭一时非”以自然的永恒反衬人事的剧变。尾联以采薇典故表明饿死也要保全气节的决心。'
+  },
+  {
+    id: 'bie-yun-jian', title: '别云间', author: '夏完淳', dynasty: '明末',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '五言律诗',
+    lines: [
+      '三年羁旅客，今日又南冠。',
+      '无限山河泪，谁言天地宽。',
+      '已知泉路近，欲别故乡难。',
+      '毅魄归来日，灵旗空际看。'
+    ],
+    translation: '三年来我一直过着客居异乡的囚徒生活，今天又成为阶下囚。望着无限的山河，我流下热泪，谁说天地是宽阔的？已经知道死期将近，想要告别故乡却如此艰难。等我坚毅的魂魄归来之日，请看那空际招展的灵旗。',
+    notes: [
+      { term: '云间', meaning: '今上海松江，诗人的故乡。' },
+      { term: '羁旅客', meaning: '客居他乡的人，指诗人抗清流亡。' },
+      { term: '南冠', meaning: '囚犯的代称。用楚人钟仪被囚于晋的典故。' },
+      { term: '泉路', meaning: '阴间，死的道路。' },
+      { term: '毅魄', meaning: '坚毅的魂魄。' },
+      { term: '灵旗', meaning: '古代战争中用于招魂的旗帜。' }
+    ],
+    imagery: ['南冠', '山河泪', '天地', '泉路', '故乡', '毅魄', '灵旗'],
+    emotion: '抗清失败被捕的悲愤，对故乡的依恋，以及至死不屈、魂归故国的坚定信念。',
+    appreciation: '首联以“三年”与“今日”写抗清历程，颔联“无限山河泪，谁言天地宽”以反问写出国土沦丧的痛楚。颈联写死期将近与故乡难别，情感由悲转柔。尾联“毅魄归来日，灵旗空际看”以想象死后魂归故国，悲壮激昂。'
+  },
+  {
+    id: 'shan-po-yang-li-shan', title: '山坡羊·骊山怀古', author: '张养浩', dynasty: '元',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '散曲',
+    lines: [
+      '骊山四顾，阿房一炬，当时奢侈今何处？',
+      '只见草萧疏，水萦纡。',
+      '至今遗恨迷烟树。',
+      '列国周齐秦汉楚。',
+      '赢，都变做了土；',
+      '输，都变做了土。'
+    ],
+    translation: '在骊山上四处眺望，阿房宫已被一把大火烧毁，当年奢华的景象如今在哪里？只看见草木萧疏，流水曲折回旋。至今留下的遗恨还迷漫在烟雾笼罩的树林里。周、齐、秦、汉、楚各个诸侯国，赢的，都变成了泥土；输的，也都变成了泥土。',
+    notes: [
+      { term: '骊山', meaning: '在今陕西临潼，秦始皇陵与阿房宫所在。' },
+      { term: '阿房一炬', meaning: '指项羽火烧阿房宫。' },
+      { term: '萦纡', meaning: '水流曲折回旋。' },
+      { term: '遗恨', meaning: '遗留的恨事。' },
+      { term: '列国', meaning: '指周、齐、秦、汉、楚等各个朝代。' }
+    ],
+    imagery: ['骊山', '阿房宫', '大火', '草萧疏', '水萦纡', '烟树', '尘土'],
+    emotion: '对统治者奢侈亡国的讽刺，以及对历史兴亡的彻悟。',
+    appreciation: '开篇以“当时奢侈今何处”的设问，把当年的繁华与眼前的荒凉并置。中间写阿房宫被焚、遗恨迷烟的历史沧桑。结尾“赢，都变做了土；输，都变做了土”与《潼关怀古》异曲同工，以成败皆空的彻悟表达对统治者的警示。'
+  },
+  {
+    id: 'chao-tian-zi-yong-la-ba', title: '朝天子·咏喇叭', author: '王磐', dynasty: '明',
+    volume: '九下', volumeLabel: '九年级下册', kind: '课外诵读', genre: '散曲',
+    lines: [
+      '喇叭，唢呐，曲儿小腔儿大。',
+      '官船来往乱如麻，全仗你抬声价。',
+      '军听了军愁，民听了民怕。',
+      '哪里去辨甚么真共假？',
+      '眼见的吹翻了这家，吹伤了那家，',
+      '只吹的水尽鹅飞罢！'
+    ],
+    translation: '喇叭和唢呐，曲调虽然短小，腔调却很大。官船来来往往乱得像一团麻，全靠你来抬高声价。军人听了军人发愁，百姓听了百姓害怕。到哪里去分辨什么是真什么是假？眼见得吹翻了这家，吹伤了那家，只吹得水干了、鹅也飞走了才罢休！',
+    notes: [
+      { term: '腔儿大', meaning: '声音响亮，气势大。' },
+      { term: '乱如麻', meaning: '形容官船来往频繁、杂乱。' },
+      { term: '抬声价', meaning: '抬高声威和身价。' },
+      { term: '真共假', meaning: '真的和假的。共，和。' },
+      { term: '水尽鹅飞', meaning: '比喻被扰得鸡犬不宁、一无所有。' }
+    ],
+    imagery: ['喇叭', '唢呐', '官船', '军', '民', '水尽鹅飞'],
+    emotion: '对宦官借权扰民、狐假虎威的辛辣讽刺，以及对百姓受害的同情。',
+    appreciation: '开篇以“曲儿小腔儿大”概括喇叭的特点，实则讽刺宦官本事不大却气焰嚣张。“军听了军愁，民听了民怕”以整齐句式写出扰民之甚。结尾“水尽鹅飞罢”以夸张笔法写喇叭为害之烈。全曲语言俚俗泼辣，讽刺尖锐，是明代散曲讽刺作品的代表。'
+  }
+];
+
+/* ==== src/poems/index.js ==== */
+// 统编版初中语文古诗词库汇总入口。
+// 数据按册分为六个文件，此处统一导出，供检索、筛选与浏览使用。
+
+
+
+
+
+
+
+// 册别顺序与教材一致：七上 → 七下 → 八上 → 八下 → 九上 → 九下
+const VOLUMES = [
+  { id: '七上', label: '七年级上册', count: GRADE_7A.length },
+  { id: '七下', label: '七年级下册', count: GRADE_7B.length },
+  { id: '八上', label: '八年级上册', count: GRADE_8A.length },
+  { id: '八下', label: '八年级下册', count: GRADE_8B.length },
+  { id: '九上', label: '九年级上册', count: GRADE_9A.length },
+  { id: '九下', label: '九年级下册', count: GRADE_9B.length }
+];
+
+const POEMS = [
+  ...GRADE_7A,
+  ...GRADE_7B,
+  ...GRADE_8A,
+  ...GRADE_8B,
+  ...GRADE_9A,
+  ...GRADE_9B
+];
+
+// 供筛选使用的取值集合，按出现顺序排列
+const DYNASTIES = [...new Set(POEMS.map(poem => poem.dynasty))];
+const GENRES = [...new Set(POEMS.map(poem => poem.genre))];
+const KINDS = ['课内', '课外诵读'];
+
+// 供搜索使用的意象索引
+const IMAGERY_INDEX = [...new Set(POEMS.flatMap(poem => poem.imagery))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+
+const LIBRARY_INFO = {
+  total: POEMS.length,
+  volumes: VOLUMES.length,
+  source: '统编版义务教育教科书·语文（七至九年级）古诗词曲',
+  copyright: '公版古诗文',
+  note: '原文以教材为准；译文、注释、意象、情感与赏析要点为学习辅助内容。'
+};
+
+/* ==== src/data.js ==== */
+const KNOWLEDGE = {
+  imagery: { name: '意象辨识', short: '意象', color: '#2f6f5e', description: '辨认景物特征及其营造的审美氛围' },
+  structure: { name: '重章叠句', short: '章法', color: '#b4533c', description: '发现重章复沓中的时间推进与情感层递' },
+  pursuit: { name: '追寻与阻隔', short: '情境', color: '#446a8a', description: '理解空间距离、追寻动作与可望而不可即' },
+  diction: { name: '词义训诂', short: '词义', color: '#8a6d3b', description: '结合语境理解溯洄、溯游、湄、涘等词语' },
+  interpretation: { name: '多义主旨', short: '阐释', color: '#785b83', description: '在文本证据下保持主旨解读的开放性' }
+};
+
+const POEM = {
+  id: 'jianjia',
+  title: '蒹葭',
+  source: '《诗经·秦风》',
+  copyright: '公版古诗文',
+  intro: '一首适合反复走近的诗。先读字句，再看章法，最后保留自己的理解。',
+  stanzas: [
+    {
+      lines: ['蒹葭苍苍，白露为霜。', '所谓伊人，在水一方。', '溯洄从之，道阻且长。', '溯游从之，宛在水中央。'],
+      note: '第一章：清秋远景，追寻伊始。'
+    },
+    {
+      lines: ['蒹葭萋萋，白露未晞。', '所谓伊人，在水之湄。', '溯洄从之，道阻且跻。', '溯游从之，宛在水中坻。'],
+      note: '第二章：白露渐干，追寻仍在继续。'
+    },
+    {
+      lines: ['蒹葭采采，白露未已。', '所谓伊人，在水之涘。', '溯洄从之，道阻且右。', '溯游从之，宛在水中沚。'],
+      note: '第三章：反复求索，距离似有似无。'
+    }
+  ]
+};
+
+const EVIDENCE = [
+  {
+    id: 'E01', title: '清秋意象群', knowledge: 'imagery', lines: '第一章第1句',
+    text: '“蒹葭”点出水边芦苇，“苍苍”呈现茂盛而青苍的颜色，“白露为霜”交代清冷秋晨。芦苇、白露、秋水共同构成朦胧、清远的画面。',
+    tags: ['蒹葭', '苍苍', '白露', '意象', '氛围', '清冷', '秋天']
+  },
+  {
+    id: 'E02', title: '白露变化与时间', knowledge: 'structure', lines: '三章第1句',
+    text: '“为霜—未晞—未已”并非简单重复。白露由凝结成霜到逐渐消融，暗示时间缓缓推移；追寻却没有停止，形成情感上的层递。',
+    tags: ['白露', '为霜', '未晞', '未已', '时间', '变化', '三章']
+  },
+  {
+    id: 'E03', title: '重章叠句的表达作用', knowledge: 'structure', lines: '全诗三章',
+    text: '三章句式基本一致，只替换少数词语。反复营造回环往复的韵律，词语变化又推进时间与空间，使“反复追寻”在形式和内容上相互呼应。',
+    tags: ['重章', '叠句', '复沓', '反复', '结构', '韵律', '作用']
+  },
+  {
+    id: 'E04', title: '两种追寻动作', knowledge: 'diction', lines: '第一章第3—4句',
+    text: '“溯洄”指逆流而上，“溯游”指顺流而下。无论逆游还是顺游，道路都受到阻隔，“伊人”始终若即若离。词义要放在动作关系中理解。',
+    tags: ['溯洄', '溯游', '逆流', '顺流', '词义', '道阻']
+  },
+  {
+    id: 'E05', title: '空间中的可望而不可即', knowledge: 'pursuit', lines: '三章第2—4句',
+    text: '“一方—湄—涘”和“中央—坻—沚”不断改写伊人的位置。“宛在”意为仿佛在那里，既似可见又难真正抵达，空间距离承载了追寻的艰难与执着。',
+    tags: ['伊人', '一方', '湄', '涘', '中央', '坻', '沚', '距离', '阻隔', '宛在']
+  },
+  {
+    id: 'E06', title: '“伊人”的开放阐释', knowledge: 'interpretation', lines: '全诗三章',
+    text: '“伊人”可读作思慕之人，也可被理解为理想或美好事物。不同读法都应回到“追寻—阻隔—仍不放弃”的文本结构，不宜把某一种解释当成唯一标准答案。',
+    tags: ['伊人', '主旨', '爱情', '理想', '多义', '主题', '开放', '解读']
+  },
+  {
+    id: 'E07', title: '关键词训诂卡', knowledge: 'diction', lines: '第二、三章',
+    text: '“晞”是晒干，“湄”是水边，“跻”指升高、攀登，“涘”指水边，“右”在这里形容道路迂回曲折。掌握这些词，才能读准追寻路线的变化。',
+    tags: ['晞', '湄', '跻', '涘', '右', '训诂', '词义']
+  },
+  {
+    id: 'E08', title: '“宛”字的距离感', knowledge: 'imagery', lines: '三章末句',
+    text: '“宛在水中央”中的“宛”是仿佛、好像。它让所见之景带上不确定性：视线似乎抵达，实际追寻却未抵达，朦胧感正由这种距离产生。',
+    tags: ['宛', '朦胧', '仿佛', '距离', '意境', '中央']
+  }
+];
+
+const DIAGNOSTIC = [
+  {
+    id: 'D1', knowledge: 'imagery', question: '“蒹葭苍苍，白露为霜”最直接营造了怎样的画面？',
+    options: ['热闹明媚的春日', '清远朦胧的秋晨', '庄严肃穆的宫廷', '紧张激烈的战场'], answer: 1,
+    feedback: '蒹葭、白露与秋水构成清秋意象群，“苍苍”也让画面带上青苍、朦胧的底色。'
+  },
+  {
+    id: 'D2', knowledge: 'structure', question: '三章中“为霜—未晞—未已”的变化主要说明什么？',
+    options: ['地点突然转换', '人物身份改变', '时间推移而追寻未止', '天气由晴转雨'], answer: 2,
+    feedback: '白露状态的变化写出了时间推移；相似句式则保留了反复追寻的节奏。'
+  },
+  {
+    id: 'D3', knowledge: 'diction', question: '对“溯洄从之，溯游从之”理解较准确的是哪一项？',
+    options: ['先逆流而上，再顺流而下', '先登山，再下山', '先筑堤，再渡河', '先等待，再离开'], answer: 0,
+    feedback: '“溯洄”是逆流而上，“溯游”是顺流而下，两种动作都指向对伊人的追寻。'
+  },
+  {
+    id: 'D4', knowledge: 'interpretation', question: '关于“伊人”的含义，哪种读法更尊重文本？',
+    options: ['只能指一位历史人物', '只能指爱情对象', '与全诗无关', '可有多义理解，但须符合追寻与阻隔的结构'], answer: 3,
+    feedback: '“伊人”的具体所指可以保持开放，但任何阐释都需要文本证据支撑。'
+  }
+];
+
+const REVIEW = [
+  {
+    id: 'R1', knowledge: 'pursuit', question: '“宛在水中央”的“宛”字，怎样改变了追寻者与伊人的距离？',
+    options: ['确认伊人已经可以触及', '让伊人仿佛可见却仍难抵达', '说明追寻者已经放弃', '表示场景转到陆上'], answer: 1,
+    feedback: '“宛”是仿佛。视线上的接近与实际行动的阻隔同时存在，形成可望而不可即。'
+  },
+  {
+    id: 'R2', knowledge: 'structure', question: '如果删去后两章，只保留第一章，会失去哪层表达？',
+    options: ['重章中的时间与情感层递', '所有景物描写', '伊人的出现', '水边空间'], answer: 0,
+    feedback: '后两章用少量换字推进时间、变化位置，反复追寻的意味正是在重章中加深。'
+  },
+  {
+    id: 'R3', knowledge: 'imagery', question: '把“白露为霜”改为“百花盛开”，诗歌意境会发生什么变化？',
+    options: ['保持完全不变', '由清远朦胧转向明丽繁盛', '更符合全诗阻隔感', '只改变字数'], answer: 1,
+    feedback: '意象并非装饰。白露、蒹葭与秋水共同支撑清远朦胧的意境，替换后会改变整体审美感受。'
+  },
+  {
+    id: 'R4', knowledge: 'interpretation', question: '把“伊人”理解为理想时，哪项证据最有支撑力？',
+    options: ['诗中出现了历史人物姓名', '全诗反复呈现追寻、阻隔与继续追寻', '诗歌共有十二句', '题目只有两个字'], answer: 1,
+    feedback: '开放阐释仍需证据。“追寻—阻隔—继续追寻”的结构可以支持理想追寻的读法。'
+  }
+];
+
+const PATH_STEPS = [
+  { id: 'imagery', title: '看见诗中的画面', type: 'reader', minutes: 4, action: '圈出蒹葭、白露、秋水，说说它们共同的色调。', knowledge: 'imagery' },
+  { id: 'diction', title: '读懂追寻的路线', type: 'reader', minutes: 3, action: '结合词义卡，分清溯洄、溯游与湄、涘。', knowledge: 'diction' },
+  { id: 'structure', title: '听见重章的节奏', type: 'reader', minutes: 5, action: '对照三章换字，发现“重复中的变化”。', knowledge: 'structure' },
+  { id: 'pursuit', title: '走进可望而不可即', type: 'lab', minutes: 4, action: '调节距离与雾气，验证“宛在”的距离感。', knowledge: 'pursuit' },
+  { id: 'interpretation', title: '形成有证据的解释', type: 'review', minutes: 5, action: '选择一种“伊人”读法，并说出对应文本依据。', knowledge: 'interpretation' }
+];
+
+const GUIDE_QUESTIONS = [
+  '三章重复中发生了哪些变化？',
+  '“伊人”为什么可以有不同理解？',
+  '“宛在”怎样营造朦胧感？'
+];
+
+/* ==== src/engine.js ==== */
+const ENGINE_INFO = {
+  prior: 0.32,
+  slip: 0.1,
+  guess: 0.2,
+  learn: 0.16,
+  version: 'BKT-1.0'
+};
+
+function clamp(value, min = 0.02, max = 0.98) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function emptyMastery(prior = ENGINE_INFO.prior) {
+  return {
+    imagery: prior,
+    structure: prior,
+    pursuit: prior,
+    diction: prior,
+    interpretation: prior
+  };
+}
+
+function updateMastery(prior, correct, config = ENGINE_INFO) {
+  const p = clamp(prior);
+  const { slip, guess, learn } = config;
+  const likelihood = correct
+    ? (p * (1 - slip)) / ((p * (1 - slip)) + ((1 - p) * guess))
+    : (p * slip) / ((p * slip) + ((1 - p) * (1 - guess)));
+  return clamp(likelihood + (1 - likelihood) * learn);
+}
+
+function masteryLabel(value) {
+  if (value >= 0.75) return '较稳固';
+  if (value >= 0.5) return '发展中';
+  return '需支持';
+}
+
+function buildPath(mastery, steps, mood = 'calm') {
+  const ranked = [...steps].sort((a, b) => mastery[a.knowledge] - mastery[b.knowledge]);
+  if (mood === 'anxious') {
+    return ranked.map((step, index) => ({
+      ...step,
+      minutes: Math.max(2, Math.ceil(step.minutes * 0.65)),
+      reason: index === 0
+        ? `当前“${step.title}”相关掌握度为 ${Math.round(mastery[step.knowledge] * 100)}%，先从一个短任务开始。`
+        : `完成前一步后再进入，减少同时处理的信息。`
+    }));
+  }
+  return ranked.map(step => ({
+    ...step,
+    reason: `“${step.title}”当前掌握度 ${Math.round(mastery[step.knowledge] * 100)}%，按薄弱项优先排序。`
+  }));
+}
+
+function normalizeText(text = '') {
+  return String(text).toLowerCase().replace(/[\s，。！？；：、“”‘’（）()《》〈〉\-—_.,?!;:'"]/g, '');
+}
+
+function tokenize(text = '') {
+  const normalized = normalizeText(text);
+  const tokens = new Set();
+  const dictionary = ['蒹葭', '白露', '伊人', '重章', '叠句', '复沓', '时间', '空间', '距离', '朦胧', '主旨', '意象', '爱情', '理想', '溯洄', '溯游', '未晞', '未已', '为霜', '宛在', '词义', '训诂', '阻隔', '追寻', '三章', '作用', '变化', '解读'];
+  dictionary.forEach(word => {
+    if (normalized.includes(word)) tokens.add(word);
+  });
+  for (let i = 0; i < normalized.length - 1; i += 1) {
+    const pair = normalized.slice(i, i + 2);
+    if (!/^[0-9a-z]+$/.test(pair)) tokens.add(pair);
+  }
+  return [...tokens];
+}
+
+function retrieveEvidence(query, evidence, limit = 3) {
+  const queryTokens = tokenize(query);
+  if (!queryTokens.length) return evidence.slice(0, limit).map(item => ({ ...item, score: 0 }));
+  return evidence
+    .map(item => {
+      const itemText = `${item.title}${item.text}${item.tags.join('')}`;
+      const normalizedItem = normalizeText(itemText);
+      let score = 0;
+      const matched = [];
+      queryTokens.forEach(token => {
+        if (normalizedItem.includes(token)) {
+          const weight = token.length >= 3 ? 4 : token.length === 2 ? 2 : 1;
+          score += weight;
+          matched.push(token);
+        }
+      });
+      item.tags.forEach(tag => {
+        if (normalizeText(query).includes(normalizeText(tag))) score += 5;
+      });
+      return { ...item, score, matched: [...new Set(matched)].slice(0, 8) };
+    })
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+function composeLocalAnswer(query, results) {
+  if (!results.length) {
+    return {
+      text: '我暂时在内置《蒹葭》材料中找不到足够依据。可以换一种问法，或点击“重章叠句”“伊人主旨”等导读问题。没有证据时，我不会补写确定结论。',
+      citations: []
+    };
+  }
+  const top = results[0];
+  const q = normalizeText(query);
+  let text = top.text;
+  if (/为什么.*(不同|开放|多义)|主旨|主题/.test(q)) {
+    text = '“伊人”所指并不被诗句限定为某一种身份。把 ta 理解为思慕之人或理想，都需要回到“追寻—阻隔—继续追寻”的结构。你可以保留自己的理解，但要说明对应诗句。';
+  } else if (/重章|叠句|复沓|三章|为霜|未晞|未已/.test(q)) {
+    text = '三章不是机械重复：句式复沓让追寻回环往复，“为霜—未晞—未已”等换字又推进时间。重复的是追寻，变化的是时间与空间，因此情感层层加深。';
+  } else if (/宛在|朦胧|距离|可望而不可即/.test(q)) {
+    text = '“宛在”是“仿佛在那里”。它让伊人在视线中似乎很近，在行动上却始终难以抵达。距离因此不是简单的远近，而是“似可接近—仍未抵达”的张力。';
+  } else if (/溯洄|溯游|词义|什么意思/.test(q)) {
+    text = '先抓住动作关系：“溯洄”是逆流而上，“溯游”是顺流而下。方向不同，追寻的目标相同；“道阻”又说明两条路都不轻松。';
+  }
+  const suffix = results.length > 1 ? ` 还可对照“${results[1].title}”。` : '';
+  return {
+    text: `${text}${suffix}\n\n这是基于内置材料的检索回答，不是唯一解读。`,
+    citations: results.map(item => ({ id: item.id, title: item.title, lines: item.lines, text: item.text }))
+  };
+}
+
+function sceneInterpretation({ distance, mist, repetition }) {
+  const distanceText = distance > 65 ? '伊人更远，视线难以确认，阻隔感增强' : distance < 35 ? '伊人似乎更近，但“宛在”仍保留未抵达的意味' : '距离若远若近，形成可望而不可即';
+  const mistText = mist > 65 ? '浓雾遮住细节，画面更朦胧' : mist < 35 ? '景物更清晰，但清晰不等于能够抵达' : '薄雾让芦苇与水面的边界若隐若现';
+  const repetitionText = repetition > 1 ? `保留 ${repetition} 章，重复句式让追寻延续，换字推动时间` : '只读一章，画面仍完整，但时间层递与回环节奏减弱';
+  return `${distanceText}；${mistText}；${repetitionText}。`;
+}
+
+function calculateProgress(mastery) {
+  const values = Object.values(mastery);
+  return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 100);
+}
+
+// ---------- 古诗库检索与筛选 ----------
+// 以下函数供「古诗库」视图使用，不影响上方蒹葭深读闭环的既有逻辑。
+
+// 把一首诗拼成可供匹配的纯文本
+function poemSearchText(poem) {
+  return normalizeText([
+    poem.title, poem.author, poem.dynasty, poem.genre,
+    poem.volumeLabel, poem.kind,
+    poem.lines.join(''),
+    poem.emotion, poem.appreciation,
+    poem.imagery.join(''),
+    poem.notes.map(note => `${note.term}${note.meaning}`).join('')
+  ].join(''));
+}
+
+// 按关键词检索古诗，返回带得分与命中位置的结果，按相关度降序
+// 匹配范围：标题、作者、朝代、体裁、原文诗句、意象、注释、情感与赏析
+function searchPoems(query, poems, limit = 0) {
+  const normalized = normalizeText(query);
+  if (!normalized) return [];
+  const results = [];
+  poems.forEach(poem => {
+    let score = 0;
+    const matched = [];
+    const hit = (label, text, weight) => {
+      if (text && normalizeText(text).includes(normalized)) {
+        score += weight;
+        if (!matched.includes(label)) matched.push(label);
+      }
+    };
+    hit('标题', poem.title, 12);
+    hit('作者', poem.author, 10);
+    hit('原文', poem.lines.join(''), 8);
+    hit('意象', poem.imagery.join(''), 6);
+    hit('注释', poem.notes.map(note => `${note.term}${note.meaning}`).join(''), 5);
+    hit('情感', poem.emotion, 4);
+    hit('赏析', poem.appreciation, 3);
+    hit('体裁', poem.genre, 2);
+    hit('朝代', poem.dynasty, 2);
+    hit('册别', poem.volumeLabel, 1);
+    if (score > 0) results.push({ ...poem, score, matched });
+  });
+  results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'zh-CN'));
+  return limit > 0 ? results.slice(0, limit) : results;
+}
+
+// 按条件筛选古诗；任一条件为空或 all 时不参与过滤
+function filterPoems(poems, filters = {}) {
+  const { volume = 'all', kind = 'all', dynasty = 'all', genre = 'all' } = filters;
+  return poems.filter(poem =>
+    (volume === 'all' || poem.volume === volume) &&
+    (kind === 'all' || poem.kind === kind) &&
+    (dynasty === 'all' || poem.dynasty === dynasty) &&
+    (genre === 'all' || poem.genre === genre)
+  );
+}
+
+// 组合筛选与检索：先筛选再检索，保证结果落在当前筛选范围内
+function queryPoems(poems, { keyword = '', filters = {}, limit = 0 } = {}) {
+  const scoped = filterPoems(poems, filters);
+  const trimmed = keyword.trim();
+  if (!trimmed) return { results: scoped, scopedCount: scoped.length, searching: false };
+  return { results: searchPoems(trimmed, scoped, limit), scopedCount: scoped.length, searching: true };
+}
+
+// 取出一首诗的朗读文本，供语音合成使用
+function poemSpeechText(poem) {
+  if (!poem) return '';
+  return `${poem.title}，${poem.dynasty}，${poem.author}。${poem.lines.join('')}`;
+}
+
+// 统计古诗库概况，供界面展示
+function summarizeLibrary(poems) {
+  const byVolume = {};
+  const byKind = {};
+  poems.forEach(poem => {
+    byVolume[poem.volume] = (byVolume[poem.volume] || 0) + 1;
+    byKind[poem.kind] = (byKind[poem.kind] || 0) + 1;
+  });
+  return {
+    total: poems.length,
+    byVolume,
+    byKind,
+    imageryCount: new Set(poems.flatMap(poem => poem.imagery)).size,
+    authorCount: new Set(poems.map(poem => poem.author)).size
+  };
+}
+
+/* ==== src/app.js ==== */
+
+
+
+const STORAGE_KEY = 'wenshu-learning-v1';
+const SETTINGS_KEY = 'wenshu-accessibility-v1';
+const LIBRARY_KEY = 'wenshu-library-v1';
+const LIBRARY_PAGE = 12;
+const QUICK_KEYWORDS = ['李白', '杜甫', '苏轼', '明月', '思乡', '边塞', '春', '离别', '山水'];
+const viewTitles = { home: '学习首页', path: '我的路径', reader: '循证伴读', lab: '意境实验室', review: '再测与报告', library: '古诗库' };
+
+const defaultState = () => ({
+  version: 1,
+  mastery: emptyMastery(),
+  mood: 'calm',
+  diagnosticCompleted: false,
+  pathVisited: false,
+  labCompleted: false,
+  reviewCompleted: false,
+  events: []
+});
+
+let state = loadState();
+let currentView = 'home';
+let diagnosticIndex = 0;
+let diagnosticSelection = null;
+let diagnosticLocked = false;
+let reviewIndex = 0;
+let reviewSelection = null;
+let reviewLocked = false;
+let reviewBefore = null;
+let serverAiAvailable = false;
+let toastTimer;
+
+// 古诗库状态：筛选条件、当前选中篇目、已显示数量、收藏与最近阅读
+const libraryState = {
+  keyword: '',
+  filters: { volume: 'all', kind: 'all', dynasty: 'all', genre: 'all' },
+  selectedId: 'jian-jia',
+  visible: LIBRARY_PAGE,
+  favorites: [],
+  recent: []
+};
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const percent = value => `${Math.round(value * 100)}%`;
+
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || saved.version !== 1) return defaultState();
+    return { ...defaultState(), ...saved, mastery: { ...emptyMastery(), ...saved.mastery } };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('浏览器未允许本地存储，本次记录仅在当前页面保留。'); }
+}
+
+function recordEvent(text, detail = {}) {
+  state.events.unshift({ time: new Date().toISOString(), text, detail });
+  state.events = state.events.slice(0, 40);
+}
+
+function showToast(message) {
+  const toast = $('#toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function setView(view) {
+  if (!viewTitles[view]) return;
+  currentView = view;
+  $$('.view').forEach(section => section.classList.toggle('active', section.id === `view-${view}`));
+  $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.viewTarget === view));
+  $('#view-title').textContent = viewTitles[view];
+  if (view === 'path' && !state.pathVisited) {
+    state.pathVisited = true;
+    recordEvent('查看了个性化路径及推荐理由');
+    saveState();
+  }
+  if (view === 'library') renderLibrary();
+  renderDashboard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#main').focus({ preventScroll: true });
+}
+
+function currentPath() {
+  return buildPath(state.mastery, PATH_STEPS, state.mood);
+}
+
+function renderDashboard() {
+  const path = currentPath();
+  $('#overall-mastery').textContent = `${calculateProgress(state.mastery)}%`;
+  $('#mastery-note').textContent = state.diagnosticCompleted ? '由本轮答题表现动态估计' : '完成诊断后开始更新';
+  const completed = [state.diagnosticCompleted, state.pathVisited, state.labCompleted, state.reviewCompleted].filter(Boolean).length;
+  $('#loop-progress').textContent = `${completed} / 4`;
+  $('#home-path').innerHTML = path.slice(0, 3).map((step, index) => `
+    <div class="home-path-item">
+      <span class="path-number">0${index + 1}</span>
+      <div><strong>${escapeHTML(step.title)}</strong><small>${escapeHTML(KNOWLEDGE[step.knowledge].name)} · 约 ${step.minutes} 分钟</small></div>
+      <button class="text-button" data-view-target="${step.type}">开始 →</button>
+    </div>`).join('');
+  renderPath();
+  renderEvents();
+}
+
+function renderPath() {
+  const path = currentPath();
+  $('#path-duration').textContent = `约 ${path.reduce((sum, step) => sum + step.minutes, 0)} 分钟`;
+  $('#knowledge-grid').innerHTML = Object.entries(KNOWLEDGE).map(([key, item]) => `
+    <div class="knowledge-card">
+      <header><strong>${item.name}</strong><span>${percent(state.mastery[key])}</span></header>
+      <div class="meter" aria-label="${item.name}掌握度 ${percent(state.mastery[key])}"><span style="width:${percent(state.mastery[key])};background:${item.color}"></span></div>
+      <small>${masteryLabel(state.mastery[key])} · ${item.description}</small>
+    </div>`).join('');
+  $('#full-path').innerHTML = path.map((step, index) => `
+    <div class="timeline-item">
+      <div class="timeline-marker"><span>${index + 1}</span></div>
+      <div class="timeline-content"><strong>${step.title} · ${step.minutes} 分钟</strong><p>${step.action}</p><small>${step.reason}</small></div>
+      <button class="timeline-action" data-view-target="${step.type}">进入任务</button>
+    </div>`).join('');
+}
+
+function renderEvents() {
+  const list = $('#event-list');
+  if (!state.events.length) {
+    list.innerHTML = '<li>尚未产生学习事件</li>';
+    return;
+  }
+  list.innerHTML = state.events.slice(0, 12).map(event => {
+    const time = new Date(event.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    return `<li><span>${time}</span> ${escapeHTML(event.text)}</li>`;
+  }).join('');
+}
+
+function renderPoem() {
+  $('#poem-content').innerHTML = POEM.stanzas.map((stanza, index) => `
+    <section class="stanza"><p>${stanza.lines.join('<br>')}</p><small>第${['一', '二', '三'][index]}章 · ${stanza.note}</small></section>`).join('');
+  $('#guide-questions').innerHTML = GUIDE_QUESTIONS.map(question => `<button type="button" data-question="${escapeHTML(question)}">${escapeHTML(question)}</button>`).join('');
+  $('#knowledge-map').innerHTML = Object.entries(KNOWLEDGE).map(([key, item]) => `
+    <button class="map-node" style="--node-color:${item.color}" data-knowledge-question="${key}">
+      <span>${percent(state.mastery[key])} 掌握度</span><strong>${item.name}</strong><small>${item.description}</small>
+    </button>`).join('');
+}
+
+function startDiagnostic(reset = false) {
+  if (reset) {
+    state.mastery = emptyMastery();
+    state.diagnosticCompleted = false;
+    state.reviewCompleted = false;
+  }
+  diagnosticIndex = 0;
+  diagnosticSelection = null;
+  diagnosticLocked = false;
+  renderDiagnostic();
+  $('#diagnostic-dialog').showModal();
+}
+
+function renderDiagnostic() {
+  if (diagnosticIndex >= DIAGNOSTIC.length) {
+    state.diagnosticCompleted = true;
+    recordEvent(`完成 ${DIAGNOSTIC.length} 题诊断，综合掌握度估计为 ${calculateProgress(state.mastery)}%`);
+    saveState();
+    renderDashboard();
+    $('#diagnostic-content').innerHTML = `
+      <p class="eyebrow">诊断完成</p><h2>你的起点已经清楚了。</h2>
+      <p>当前综合掌握度估计为 <strong>${calculateProgress(state.mastery)}%</strong>。系统已按薄弱项优先排序；“有点吃力”状态只会缩短任务，不改变答题判定。</p>
+      <div class="result-bars">${Object.entries(KNOWLEDGE).map(([key, item]) => `<div class="result-row"><span>${item.name}</span><div class="meter"><span style="width:${percent(state.mastery[key])}"></span></div><span class="result-delta">${percent(state.mastery[key])}</span></div>`).join('')}</div>
+      <button class="primary-button" id="diagnostic-to-path">生成我的路径 →</button>`;
+    $('#diagnostic-to-path').addEventListener('click', () => { $('#diagnostic-dialog').close(); setView('path'); });
+    return;
+  }
+  const item = DIAGNOSTIC[diagnosticIndex];
+  $('#diagnostic-content').innerHTML = `
+    <div class="quiz-progress"><span>起点诊断 · ${KNOWLEDGE[item.knowledge].name}</span><span>${diagnosticIndex + 1} / ${DIAGNOSTIC.length}</span></div>
+    <h2 class="quiz-question">${item.question}</h2>
+    <div class="quiz-options">${item.options.map((option, index) => `<button class="quiz-option" data-diagnostic-option="${index}">${String.fromCharCode(65 + index)}. ${option}</button>`).join('')}</div>
+    <div id="diagnostic-feedback"></div>
+    <div class="quiz-actions"><button id="diagnostic-submit" class="primary-button" disabled>提交答案</button></div>`;
+}
+
+function handleDiagnosticOption(index) {
+  if (diagnosticLocked) return;
+  diagnosticSelection = index;
+  $$('[data-diagnostic-option]').forEach(button => button.classList.toggle('selected', Number(button.dataset.diagnosticOption) === index));
+  $('#diagnostic-submit').disabled = false;
+}
+
+function submitDiagnostic() {
+  const item = DIAGNOSTIC[diagnosticIndex];
+  if (diagnosticSelection === null) return;
+  if (diagnosticLocked) {
+    diagnosticIndex += 1;
+    diagnosticSelection = null;
+    diagnosticLocked = false;
+    renderDiagnostic();
+    return;
+  }
+  const correct = diagnosticSelection === item.answer;
+  const before = state.mastery[item.knowledge];
+  state.mastery[item.knowledge] = updateMastery(before, correct);
+  diagnosticLocked = true;
+  $$('[data-diagnostic-option]').forEach(button => {
+    const index = Number(button.dataset.diagnosticOption);
+    button.classList.add('locked');
+    if (index === item.answer) button.classList.add('correct');
+    if (index === diagnosticSelection && !correct) button.classList.add('wrong');
+  });
+  $('#diagnostic-feedback').innerHTML = `<div class="quiz-feedback ${correct ? '' : 'wrong'}"><strong>${correct ? '回答正确' : '这题需要再读一读'}</strong><br>${item.feedback}<br><small>${KNOWLEDGE[item.knowledge].name}掌握度：${percent(before)} → ${percent(state.mastery[item.knowledge])}</small></div>`;
+  $('#diagnostic-submit').textContent = diagnosticIndex === DIAGNOSTIC.length - 1 ? '查看诊断结果' : '下一题';
+  saveState();
+}
+
+async function checkAiMode() {
+  return; // 单文件离线模式
+  try {
+    const response = await fetch('./api/health', { signal: AbortSignal.timeout(1600) });
+    const data = await response.json();
+    serverAiAvailable = Boolean(data.aiConfigured);
+    if (serverAiAvailable) $('#ai-mode-label').textContent = '大模型增强 · 证据约束回答';
+  } catch {
+    serverAiAvailable = false;
+    $('#ai-mode-label').textContent = '本地可解释检索';
+  }
+}
+
+function appendUserMessage(query) {
+  $('#chat-log').insertAdjacentHTML('beforeend', `<div class="message user"><span class="message-label">我</span><p>${escapeHTML(query)}</p></div>`);
+}
+
+function appendAssistantMessage(answer, mode) {
+  const citations = answer.citations || [];
+  $('#chat-log').insertAdjacentHTML('beforeend', `
+    <div class="message assistant"><span class="message-label">文枢 · ${escapeHTML(mode)}</span><p>${escapeHTML(answer.text)}</p>
+      <div class="citations">${citations.map(item => `<details class="citation"><summary>[${escapeHTML(item.id)}] ${escapeHTML(item.title)} · ${escapeHTML(item.lines)}</summary><p>${escapeHTML(item.text)}</p></details>`).join('')}</div>
+    </div>`);
+  $('#chat-log').scrollTop = $('#chat-log').scrollHeight;
+}
+
+async function askQuestion(query) {
+  const clean = query.trim();
+  if (!clean) return;
+  setView('reader');
+  appendUserMessage(clean);
+  const results = retrieveEvidence(clean, EVIDENCE);
+  $('#chat-input').value = '';
+  $('#chat-input').disabled = true;
+  try {
+    if (serverAiAvailable && results.length) {
+      const response = await fetch('./api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: clean, evidence: results, poem: POEM.title })
+      });
+      if (!response.ok) throw new Error('AI 接口暂不可用');
+      const data = await response.json();
+      appendAssistantMessage({ text: data.answer, citations: results }, '大模型增强');
+    } else {
+      appendAssistantMessage(composeLocalAnswer(clean, results), '本地检索');
+    }
+    recordEvent(`向循证伴读提问：${clean.slice(0, 30)}`);
+    saveState();
+    renderEvents();
+  } catch {
+    appendAssistantMessage(composeLocalAnswer(clean, results), '本地检索（接口降级）');
+    showToast('外部模型暂不可用，已使用本地证据检索回答。');
+  } finally {
+    $('#chat-input').disabled = false;
+    $('#chat-input').focus();
+  }
+}
+
+function updateScene() {
+  const distance = Number($('#distance').value);
+  const mist = Number($('#mist').value);
+  const repetition = Number($('#repetition').value);
+  $('#distance-value').value = distance;
+  $('#mist-value').value = mist;
+  $('#repetition-value').value = repetition;
+  const scene = $('#scene');
+  scene.style.setProperty('--person-left', `${78 - distance * 0.45}%`);
+  scene.style.setProperty('--person-top', `${34 + distance * 0.13}%`);
+  scene.style.setProperty('--person-opacity', `${1 - mist / 150}`);
+  scene.style.setProperty('--mist-opacity', `${mist / 120}`);
+  $('#scene-line').textContent = ['溯洄从之，道阻且长。', '所谓伊人，宛在水中央。', '为霜、未晞、未已：追寻仍在继续。'][repetition - 1];
+  $('#scene-interpretation').textContent = sceneInterpretation({ distance, mist, repetition });
+}
+
+function answerLab(answer) {
+  const correct = answer === 'correct';
+  const before = state.mastery.pursuit;
+  state.mastery.pursuit = updateMastery(before, correct);
+  const feedback = $('#lab-feedback');
+  feedback.className = `feedback ${correct ? 'correct' : 'wrong'}`;
+  feedback.innerHTML = correct
+    ? `判断有依据。“宛在”保留了仿佛可见却未抵达的距离。“追寻与阻隔”掌握度：${percent(before)} → ${percent(state.mastery.pursuit)}。`
+    : `再想一想：清晰与接近只改变视觉条件，诗中的“道阻”和“宛在”仍在。掌握度：${percent(before)} → ${percent(state.mastery.pursuit)}。`;
+  if (correct) state.labCompleted = true;
+  recordEvent(`完成意境参数探究，判断${correct ? '正确' : '需继续验证'}`, { distance: $('#distance').value, mist: $('#mist').value, repetition: $('#repetition').value });
+  saveState();
+  renderDashboard();
+}
+
+function startReview() {
+  reviewIndex = 0;
+  reviewSelection = null;
+  reviewLocked = false;
+  reviewBefore = { ...state.mastery };
+  $('#review-welcome').hidden = true;
+  $('#review-results').hidden = true;
+  $('#review-quiz').hidden = false;
+  renderReview();
+}
+
+function renderReview() {
+  if (reviewIndex >= REVIEW.length) {
+    finishReview();
+    return;
+  }
+  const item = REVIEW[reviewIndex];
+  $('#review-quiz').innerHTML = `
+    <div class="quiz-progress"><span>迁移再测 · ${KNOWLEDGE[item.knowledge].name}</span><span>${reviewIndex + 1} / ${REVIEW.length}</span></div>
+    <h2 class="quiz-question">${item.question}</h2>
+    <div class="quiz-options">${item.options.map((option, index) => `<button class="quiz-option" data-review-option="${index}">${String.fromCharCode(65 + index)}. ${option}</button>`).join('')}</div>
+    <div id="review-feedback"></div>
+    <div class="quiz-actions"><button id="review-submit" class="primary-button" disabled>提交答案</button></div>`;
+}
+
+function handleReviewOption(index) {
+  if (reviewLocked) return;
+  reviewSelection = index;
+  $$('[data-review-option]').forEach(button => button.classList.toggle('selected', Number(button.dataset.reviewOption) === index));
+  $('#review-submit').disabled = false;
+}
+
+function submitReview() {
+  const item = REVIEW[reviewIndex];
+  if (reviewSelection === null) return;
+  if (reviewLocked) {
+    reviewIndex += 1;
+    reviewSelection = null;
+    reviewLocked = false;
+    renderReview();
+    return;
+  }
+  const correct = reviewSelection === item.answer;
+  state.mastery[item.knowledge] = updateMastery(state.mastery[item.knowledge], correct);
+  reviewLocked = true;
+  $$('[data-review-option]').forEach(button => {
+    const index = Number(button.dataset.reviewOption);
+    button.classList.add('locked');
+    if (index === item.answer) button.classList.add('correct');
+    if (index === reviewSelection && !correct) button.classList.add('wrong');
+  });
+  $('#review-feedback').innerHTML = `<div class="quiz-feedback ${correct ? '' : 'wrong'}"><strong>${correct ? '理解到位' : '再看一条证据'}</strong><br>${item.feedback}</div>`;
+  $('#review-submit').textContent = reviewIndex === REVIEW.length - 1 ? '查看前后变化' : '下一题';
+  saveState();
+}
+
+function finishReview() {
+  state.reviewCompleted = true;
+  recordEvent(`完成迁移再测，综合掌握度更新为 ${calculateProgress(state.mastery)}%`);
+  saveState();
+  renderDashboard();
+  $('#review-quiz').hidden = true;
+  $('#review-results').hidden = false;
+  const changedKeys = [...new Set(REVIEW.map(item => item.knowledge))];
+  $('#review-results').innerHTML = `
+    <p class="eyebrow">再测完成</p><h2>掌握度已更新，推荐路径也随之改变。</h2><p>以下是算法依据本轮答案得到的估计变化，不等同于真实教学实验中的效果证明。</p>
+    <div class="result-bars">${changedKeys.map(key => {
+      const before = reviewBefore[key];
+      const after = state.mastery[key];
+      const delta = Math.round((after - before) * 100);
+      return `<div class="result-row"><span>${KNOWLEDGE[key].name}</span><div class="meter"><span style="width:${percent(after)};background:${KNOWLEDGE[key].color}"></span></div><span class="result-delta">${percent(before)} → ${percent(after)} (${delta >= 0 ? '+' : ''}${delta})</span></div>`;
+    }).join('')}</div>
+    <div class="result-actions"><button class="primary-button" data-view-target="path">查看更新后的路径</button><button class="secondary-button" id="review-export-now">导出本轮证据</button></div>`;
+  $('#review-export-now').addEventListener('click', exportReport);
+}
+
+function exportReport() {
+  const report = {
+    product: '文枢 · AI 古诗词深读学伴',
+    content: '《诗经·秦风·蒹葭》',
+    exportedAt: new Date().toISOString(),
+    privacy: '不含姓名、学校、联系方式；数据来自本机浏览器',
+    engine: ENGINE_INFO,
+    mood: state.mood,
+    mastery: state.mastery,
+    recommendedPath: currentPath().map(({ title, knowledge, minutes, reason }) => ({ title, knowledge, minutes, reason })),
+    completed: { diagnostic: state.diagnosticCompleted, path: state.pathVisited, lab: state.labCompleted, review: state.reviewCompleted },
+    library: {
+      total: LIBRARY_INFO.total,
+      currentPoem: (POEMS.find(item => item.id === libraryState.selectedId) || {}).title || '',
+      favorites: libraryState.favorites.map(id => (POEMS.find(item => item.id === id) || {}).title || '').filter(Boolean),
+      recent: libraryState.recent.map(id => (POEMS.find(item => item.id === id) || {}).title || '').filter(Boolean)
+    },
+    events: state.events
+  };
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `文枢_学习证据_${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast('学习证据已导出，文件不含个人身份信息。');
+}
+
+function speakPoem() {
+  if (!('speechSynthesis' in window)) { showToast('当前浏览器不支持语音朗读，可使用系统读屏功能。'); return; }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(`${POEM.title}，${POEM.source}。${POEM.stanzas.map(s => s.lines.join('')).join('')}`);
+  utterance.lang = 'zh-CN';
+  utterance.rate = 0.82;
+  window.speechSynthesis.speak(utterance);
+  showToast('开始朗读；再次点击可重新播放。');
+}
+
+function resetDemo() {
+  if (!window.confirm('将清除本机上的诊断、答题、探究记录和古诗库收藏，恢复初始演示状态。是否继续？')) return;
+  state = defaultState();
+  saveState();
+  libraryState.keyword = '';
+  libraryState.filters = { volume: 'all', kind: 'all', dynasty: 'all', genre: 'all' };
+  libraryState.selectedId = 'jian-jia';
+  libraryState.visible = LIBRARY_PAGE;
+  libraryState.favorites = [];
+  libraryState.recent = [];
+  saveLibraryState();
+  if ($('#library-keyword')) {
+    $('#library-keyword').value = '';
+    ['volume', 'kind', 'dynasty', 'genre'].forEach(key => { $(`#library-${key}`).value = 'all'; });
+    renderLibrary();
+  }
+  $('#chat-log').innerHTML = '<div class="message assistant"><span class="message-label">文枢</span><p>你好。我会先找原诗依据，再组织回答。你可以问：“三章为什么重复？”</p></div>';
+  $('#review-quiz').hidden = true;
+  $('#review-results').hidden = true;
+  $('#review-welcome').hidden = false;
+  renderDashboard();
+  showToast('演示数据已重置。');
+}
+
+function applyAccessibility() {
+  let settings = {};
+  try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { settings = {}; }
+  document.body.classList.toggle('large-font', Boolean(settings.largeFont));
+  document.body.classList.toggle('high-contrast', Boolean(settings.highContrast));
+  $('#font-toggle').setAttribute('aria-pressed', String(Boolean(settings.largeFont)));
+  $('#contrast-toggle').setAttribute('aria-pressed', String(Boolean(settings.highContrast)));
+}
+
+function toggleAccessibility(key, className, buttonSelector) {
+  const enabled = !document.body.classList.contains(className);
+  document.body.classList.toggle(className, enabled);
+  $(buttonSelector).setAttribute('aria-pressed', String(enabled));
+  let settings = {};
+  try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { settings = {}; }
+  settings[key] = enabled;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* 无存储时不影响当前显示 */ }
+}
+
+// ---------- 古诗库 ----------
+
+function loadLibraryState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LIBRARY_KEY));
+    if (!saved) return;
+    if (Array.isArray(saved.favorites)) libraryState.favorites = saved.favorites.filter(id => POEMS.some(p => p.id === id));
+    if (Array.isArray(saved.recent)) libraryState.recent = saved.recent.filter(id => POEMS.some(p => p.id === id));
+    if (saved.selectedId && POEMS.some(p => p.id === saved.selectedId)) libraryState.selectedId = saved.selectedId;
+  } catch { /* 无存储时使用默认状态 */ }
+}
+
+function saveLibraryState() {
+  try {
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify({
+      selectedId: libraryState.selectedId,
+      favorites: libraryState.favorites,
+      recent: libraryState.recent
+    }));
+  } catch { /* 无存储时仅本次有效 */ }
+}
+
+function currentLibraryResults() {
+  return queryPoems(POEMS, { keyword: libraryState.keyword, filters: libraryState.filters });
+}
+
+// 渲染筛选下拉框选项；仅首次填充，避免重复插入
+function initLibraryControls() {
+  const fill = (id, items, labelOf = value => value) => {
+    const select = $(id);
+    if (select.options.length > 1) return;
+    items.forEach(item => {
+      const option = document.createElement('option');
+      option.value = typeof item === 'string' ? item : item.id;
+      option.textContent = labelOf(typeof item === 'string' ? item : item.id);
+      select.appendChild(option);
+    });
+  };
+  fill('#library-volume', VOLUMES, id => {
+    const volume = VOLUMES.find(v => v.id === id);
+    return `${volume.label}（${volume.count} 首）`;
+  });
+  fill('#library-kind', KINDS);
+  fill('#library-dynasty', DYNASTIES);
+  fill('#library-genre', GENRES);
+  $('#library-quick').innerHTML = QUICK_KEYWORDS.map(word => `<button type="button" data-quick-keyword="${escapeHTML(word)}">${escapeHTML(word)}</button>`).join('');
+  $('#library-total-pill').textContent = `${LIBRARY_INFO.total} 首 · ${LIBRARY_INFO.volumes} 册`;
+  const summary = summarizeLibrary(POEMS);
+  $('#library-stats').innerHTML = `
+    <div class="stat-card"><span>收录篇目</span><strong>${summary.total}</strong><small>课内 ${summary.byKind['课内'] || 0} 首 · 课外 ${summary.byKind['课外诵读'] || 0} 首</small></div>
+    <div class="stat-card"><span>覆盖册别</span><strong>${LIBRARY_INFO.volumes}</strong><small>七上至九下</small></div>
+    <div class="stat-card"><span>涉及作者</span><strong>${summary.authorCount}</strong><small>含佚名与民歌</small></div>
+    <div class="stat-card"><span>意象词条</span><strong>${summary.imageryCount}</strong><small>可用于检索</small></div>`;
+  $('#home-volume-pills').innerHTML = VOLUMES.map(volume => `
+    <button type="button" class="pill volume-pill" data-volume-jump="${volume.id}">${volume.label}<span>${volume.count} 首</span></button>`).join('');
+}
+
+function renderLibraryList() {
+  const { results, scopedCount, searching } = currentLibraryResults();
+  const shown = results.slice(0, libraryState.visible);
+  const status = $('#library-status');
+  if (!results.length) {
+    status.textContent = searching
+      ? `在当前筛选范围内没有找到含“${libraryState.keyword}”的古诗。可以清空关键词，或换一个词再试。`
+      : '当前筛选条件下没有古诗。请调整筛选条件。';
+    $('#library-list').innerHTML = '<div class="empty-state library-empty"><span class="empty-character">寻</span><h3>没有符合条件的古诗</h3><p>试试清空筛选条件，或换一个关键词。</p></div>';
+    $('#library-more').hidden = true;
+    return;
+  }
+  status.textContent = searching
+    ? `在 ${scopedCount} 首中检索“${libraryState.keyword}”，命中 ${results.length} 首，当前显示 ${shown.length} 首。`
+    : `当前范围共 ${results.length} 首，显示 ${shown.length} 首。`;
+  $('#library-list').innerHTML = shown.map(poem => `
+    <button type="button" class="library-item ${poem.id === libraryState.selectedId ? 'selected' : ''}" data-poem-id="${poem.id}" aria-pressed="${poem.id === libraryState.selectedId}">
+      <div class="library-item-head">
+        <strong>${escapeHTML(poem.title)}</strong>
+        <span class="pill">${escapeHTML(poem.volume)} · ${escapeHTML(poem.kind)}</span>
+      </div>
+      <small>${escapeHTML(poem.dynasty)} · ${escapeHTML(poem.author)} · ${escapeHTML(poem.genre)}</small>
+      <p>${escapeHTML(poem.lines[0])}</p>
+      ${poem.matched ? `<em>命中：${escapeHTML(poem.matched.join('、'))}</em>` : ''}
+      ${libraryState.favorites.includes(poem.id) ? '<i class="fav-flag">已收藏</i>' : ''}
+    </button>`).join('');
+  $('#library-more').hidden = shown.length >= results.length;
+  $('#library-more').textContent = `继续显示更多（还有 ${results.length - shown.length} 首）`;
+}
+
+function renderLibraryDetail() {
+  const poem = POEMS.find(item => item.id === libraryState.selectedId) || POEMS[0];
+  const favorite = libraryState.favorites.includes(poem.id);
+  const detail = $('#library-detail');
+  detail.innerHTML = `
+    <header>
+      <div><span class="poem-source">${escapeHTML(poem.volumeLabel)} · ${escapeHTML(poem.kind)} · ${escapeHTML(poem.genre)}</span><h2>${escapeHTML(poem.title)}</h2><small class="poem-author">〔${escapeHTML(poem.dynasty)}〕${escapeHTML(poem.author)}</small></div>
+      <div class="detail-actions">
+        <button type="button" class="icon-button" id="detail-speak">朗读</button>
+        <button type="button" class="icon-button" id="detail-fav" aria-pressed="${favorite}">${favorite ? '已收藏' : '收藏'}</button>
+      </div>
+    </header>
+    <div class="poem-content library-poem-lines">
+      ${poem.lines.map(line => `<p>${escapeHTML(line)}</p>`).join('')}
+    </div>
+    <div class="library-block">
+      <strong>译文</strong>
+      <p>${escapeHTML(poem.translation)}</p>
+    </div>
+    <div class="library-block">
+      <strong>重点字词</strong>
+      <dl class="library-notes">
+        ${poem.notes.map(note => `<div><dt>${escapeHTML(note.term)}</dt><dd>${escapeHTML(note.meaning)}</dd></div>`).join('')}
+      </dl>
+    </div>
+    <div class="library-block">
+      <strong>意象</strong>
+      <div class="library-tags">${poem.imagery.map(word => `<button type="button" data-quick-keyword="${escapeHTML(word)}">${escapeHTML(word)}</button>`).join('')}</div>
+    </div>
+    <div class="library-block">
+      <strong>情感主旨</strong>
+      <p>${escapeHTML(poem.emotion)}</p>
+    </div>
+    <div class="library-block">
+      <strong>赏析要点</strong>
+      <p>${escapeHTML(poem.appreciation)}</p>
+    </div>
+    <p class="library-source-note">原文以教材为准；译文、注释、意象、情感与赏析要点为学习辅助内容。</p>`;
+}
+
+function renderLibrary() {
+  renderLibraryList();
+  renderLibraryDetail();
+}
+
+function selectPoem(id) {
+  const poem = POEMS.find(item => item.id === id);
+  if (!poem) return;
+  libraryState.selectedId = id;
+  libraryState.recent = [id, ...libraryState.recent.filter(item => item !== id)].slice(0, 12);
+  saveLibraryState();
+  recordEvent(`在古诗库查阅《${poem.title}》`);
+  saveState();
+  renderLibrary();
+  renderEvents();
+}
+
+function applyLibraryChange() {
+  libraryState.visible = LIBRARY_PAGE;
+  renderLibrary();
+}
+
+function speakLibraryPoem() {
+  const poem = POEMS.find(item => item.id === libraryState.selectedId);
+  if (!poem) return;
+  if (!('speechSynthesis' in window)) { showToast('当前浏览器不支持语音朗读，可使用系统读屏功能。'); return; }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(poemSpeechText(poem));
+  utterance.lang = 'zh-CN';
+  utterance.rate = 0.82;
+  window.speechSynthesis.speak(utterance);
+  showToast(`开始朗读《${poem.title}》。`);
+}
+
+function toggleFavorite(id) {
+  const exists = libraryState.favorites.includes(id);
+  libraryState.favorites = exists
+    ? libraryState.favorites.filter(item => item !== id)
+    : [id, ...libraryState.favorites];
+  const poem = POEMS.find(item => item.id === id);
+  saveLibraryState();
+  if (poem) showToast(exists ? `已取消收藏《${poem.title}》。` : `已收藏《${poem.title}》，仅保存在本机。`);
+  renderLibrary();
+}
+
+function bindEvents() {
+  document.addEventListener('click', event => {
+    const viewButton = event.target.closest('[data-view-target]');
+    if (viewButton) setView(viewButton.dataset.viewTarget);
+    const questionButton = event.target.closest('[data-question]');
+    if (questionButton) askQuestion(questionButton.dataset.question);
+    const diagnosticOption = event.target.closest('[data-diagnostic-option]');
+    if (diagnosticOption) handleDiagnosticOption(Number(diagnosticOption.dataset.diagnosticOption));
+    const reviewOption = event.target.closest('[data-review-option]');
+    if (reviewOption) handleReviewOption(Number(reviewOption.dataset.reviewOption));
+    if (event.target.closest('#diagnostic-submit')) submitDiagnostic();
+    if (event.target.closest('#review-submit')) submitReview();
+    const labAnswer = event.target.closest('[data-lab-answer]');
+    if (labAnswer) answerLab(labAnswer.dataset.labAnswer);
+    // 古诗库：选中篇目、快捷检索、收藏与朗读
+    const poemButton = event.target.closest('[data-poem-id]');
+    if (poemButton) selectPoem(poemButton.dataset.poemId);
+    const quickButton = event.target.closest('[data-quick-keyword]');
+    if (quickButton) {
+      libraryState.keyword = quickButton.dataset.quickKeyword;
+      $('#library-keyword').value = libraryState.keyword;
+      applyLibraryChange();
+    }
+    const volumeJump = event.target.closest('[data-volume-jump]');
+    if (volumeJump) {
+      libraryState.filters = { ...libraryState.filters, volume: volumeJump.dataset.volumeJump };
+      $('#library-volume').value = libraryState.filters.volume;
+      libraryState.keyword = '';
+      $('#library-keyword').value = '';
+      setView('library');
+    }
+    if (event.target.closest('#detail-speak')) speakLibraryPoem();
+    if (event.target.closest('#detail-fav')) toggleFavorite(libraryState.selectedId);
+  });
+  $('#start-diagnostic').addEventListener('click', () => startDiagnostic(false));
+  $('#path-rediagnose').addEventListener('click', () => startDiagnostic(true));
+  $('[data-close-dialog]').addEventListener('click', () => $('#diagnostic-dialog').close());
+  $$('.about-open').forEach(button => button.addEventListener('click', () => $('#about-dialog').showModal()));
+  $('[data-close-about]').addEventListener('click', () => $('#about-dialog').close());
+  $('#chat-form').addEventListener('submit', event => { event.preventDefault(); askQuestion($('#chat-input').value); });
+  $('#clear-chat').addEventListener('click', () => { $('#chat-log').innerHTML = '<div class="message assistant"><span class="message-label">文枢</span><p>对话已清空。原诗和证据库没有改变，可以继续提问。</p></div>'; });
+  ['distance', 'mist', 'repetition'].forEach(id => $(`#${id}`).addEventListener('input', updateScene));
+  $('#start-review').addEventListener('click', startReview);
+  $('#start-review-secondary').addEventListener('click', startReview);
+  ['#export-report', '#export-report-path'].forEach(selector => $(selector).addEventListener('click', exportReport));
+  $('#clear-data').addEventListener('click', resetDemo);
+  $('#reset-demo').addEventListener('click', resetDemo);
+  $('#speak-poem').addEventListener('click', speakPoem);
+  $('#read-page').addEventListener('click', speakPoem);
+  $('#font-toggle').addEventListener('click', () => toggleAccessibility('largeFont', 'large-font', '#font-toggle'));
+  $('#contrast-toggle').addEventListener('click', () => toggleAccessibility('highContrast', 'high-contrast', '#contrast-toggle'));
+  // 古诗库控件
+  $('#library-keyword').addEventListener('input', event => {
+    libraryState.keyword = event.target.value;
+    applyLibraryChange();
+  });
+  ['volume', 'kind', 'dynasty', 'genre'].forEach(key => {
+    $(`#library-${key}`).addEventListener('change', event => {
+      libraryState.filters = { ...libraryState.filters, [key]: event.target.value };
+      applyLibraryChange();
+    });
+  });
+  $('#library-reset').addEventListener('click', () => {
+    libraryState.keyword = '';
+    libraryState.filters = { volume: 'all', kind: 'all', dynasty: 'all', genre: 'all' };
+    $('#library-keyword').value = '';
+    ['volume', 'kind', 'dynasty', 'genre'].forEach(key => { $(`#library-${key}`).value = 'all'; });
+    applyLibraryChange();
+    showToast('筛选条件已清空。');
+  });
+  $('#library-more').addEventListener('click', () => {
+    libraryState.visible += LIBRARY_PAGE;
+    renderLibraryList();
+  });
+  $$('.mood-option').forEach(button => button.addEventListener('click', () => {
+    state.mood = button.dataset.mood;
+    $$('.mood-option').forEach(option => {
+      const selected = option === button;
+      option.classList.toggle('selected', selected);
+      option.setAttribute('aria-checked', String(selected));
+    });
+    $('#mood-message').textContent = state.mood === 'anxious' ? '任务已拆短。先读一小段、回答一个问题，可以随停随续。' : '先完成一个小任务，比一次记住所有赏析更有用。';
+    recordEvent(state.mood === 'anxious' ? '选择短任务节奏' : '选择常规学习节奏');
+    saveState();
+    renderDashboard();
+  }));
+  const knowledgeQueries = { imagery: '蒹葭、白露这些意象有什么作用？', structure: '三章重复中发生了哪些变化？', pursuit: '宛在怎样营造可望而不可即？', diction: '溯洄和溯游是什么意思？', interpretation: '伊人为什么可以有不同理解？' };
+  $('#knowledge-map').addEventListener('click', event => {
+    const node = event.target.closest('[data-knowledge-question]');
+    if (node) askQuestion(knowledgeQueries[node.dataset.knowledgeQuestion]);
+  });
+  window.addEventListener('beforeunload', () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
+}
+
+function init() {
+  applyAccessibility();
+  renderPoem();
+  initLibraryControls();
+  loadLibraryState();
+  renderLibrary();
+  renderDashboard();
+  updateScene();
+  bindEvents();
+  $$('.mood-option').forEach(option => {
+    const selected = option.dataset.mood === state.mood;
+    option.classList.toggle('selected', selected);
+    option.setAttribute('aria-checked', String(selected));
+  });
+  $('#mood-message').textContent = state.mood === 'anxious' ? '任务已拆短。先读一小段、回答一个问题，可以随停随续。' : '先完成一个小任务，比一次记住所有赏析更有用。';
+  checkAiMode();
+}
+
+init();
+
+</script>
+</body>
+</html>
