@@ -16,8 +16,16 @@ for (const file of files) {
   js += `\n/* ==== ${file} ==== */\n${src}`;
 }
 
-// 单文件版在 file:// 下没有后端 API，直接走本地检索，避免无谓等待
-js = js.replace('async function checkAiMode() {', 'async function checkAiMode() {\n  return; // 单文件离线模式');
+// 单文件版没有任何后端 API，彻底移除 fetch 调用，只保留本地检索分支
+js = js.replace(
+  /    if \(serverAiAvailable && results\.length\) \{[\s\S]*?\n    \} else \{\n      appendAssistantMessage\(composeLocalAnswer\(clean, results\), '本地检索'\);\n    \}/,
+  "    appendAssistantMessage(composeLocalAnswer(clean, results), '本地检索');"
+);
+// checkAiMode 改为纯本地检测，不发起网络请求
+js = js.replace(
+  /async function checkAiMode\(\) \{[\s\S]*?\n\}/,
+  "async function checkAiMode() {\n  serverAiAvailable = false;\n  $('#ai-mode-label').textContent = '本地可解释检索';\n}"
+);
 
 let html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');

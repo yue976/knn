@@ -222,6 +222,14 @@ function submitDiagnostic() {
 }
 
 async function checkAiMode() {
+  // 公网静态托管（GitHub Pages）没有后端接口，直接走本地检索，不发无效请求。
+  // 只有本地 npm start（HTTP 且同源）才探测 /api/health。
+  const hasBackend = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (!hasBackend) {
+    serverAiAvailable = false;
+    $('#ai-mode-label').textContent = '本地可解释检索';
+    return;
+  }
   try {
     const response = await fetch('./api/health', { signal: AbortSignal.timeout(1600) });
     const data = await response.json();

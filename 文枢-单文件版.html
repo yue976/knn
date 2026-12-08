@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="文枢：以《蒹葭》为例把诊断、个性化路径、循证伴读、情境探究和再测连成可解释的学习闭环，并收录统编版初中语文全部 85 首古诗词供查询浏览。">
   <title>文枢 · AI 古诗词深读学伴</title>
-  
   <style>
 @charset "UTF-8";
 :root {
@@ -3046,16 +3045,8 @@ function submitDiagnostic() {
 }
 
 async function checkAiMode() {
-  return; // 单文件离线模式
-  try {
-    const response = await fetch('./api/health', { signal: AbortSignal.timeout(1600) });
-    const data = await response.json();
-    serverAiAvailable = Boolean(data.aiConfigured);
-    if (serverAiAvailable) $('#ai-mode-label').textContent = '大模型增强 · 证据约束回答';
-  } catch {
-    serverAiAvailable = false;
-    $('#ai-mode-label').textContent = '本地可解释检索';
-  }
+  serverAiAvailable = false;
+  $('#ai-mode-label').textContent = '本地可解释检索';
 }
 
 function appendUserMessage(query) {
@@ -3080,17 +3071,7 @@ async function askQuestion(query) {
   $('#chat-input').value = '';
   $('#chat-input').disabled = true;
   try {
-    if (serverAiAvailable && results.length) {
-      const response = await fetch('./api/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: clean, evidence: results, poem: POEM.title })
-      });
-      if (!response.ok) throw new Error('AI 接口暂不可用');
-      const data = await response.json();
-      appendAssistantMessage({ text: data.answer, citations: results }, '大模型增强');
-    } else {
-      appendAssistantMessage(composeLocalAnswer(clean, results), '本地检索');
-    }
+    appendAssistantMessage(composeLocalAnswer(clean, results), '本地检索');
     recordEvent(`向循证伴读提问：${clean.slice(0, 30)}`);
     saveState();
     renderEvents();
